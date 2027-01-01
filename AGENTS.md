@@ -67,7 +67,7 @@
 
 ### 3. 版本号与 Beta 生成（与 `hupu` 同一机制）
 
-- 正式基线写在 `app/build.gradle.kts` 顶部 `releaseVersionCode` 与 `releaseVersionName`（当前 `1` / `"1.0.0"`）。发新正式版前先更新这两处，**`releaseVersionCode` 必须严格递增，且同时大于所有已分发/已装机 Beta 与本机 `build/beta-version.properties` 记录的最大 `versionCode`**（机制与 `huJrs` 完全一致，正式包取手动基线、不自动取持久化最大值；本机当前已推进到 `versionCode=8`，首次发正式版前绝不能仍用 1 直接覆盖装有高 `versionCode` Beta 的手机）。
+- 正式基线写在 `app/build.gradle.kts` 顶部 `releaseVersionCode` 与 `releaseVersionName`（首个正式版 `1.0.0` 对应 `releaseVersionCode = 61` / `"1.0.0"`，后续正式版必须在此基础上继续严格递增）。发新正式版前先更新这两处，**`releaseVersionCode` 必须严格递增，且同时大于所有已分发/已装机 Beta 与本机 `build/beta-version.properties` 记录的最大 `versionCode`**（机制与 `huJrs` 完全一致，正式包取手动基线、不自动取持久化最大值；绝不能低于本机已分发的高 `versionCode` Beta）。
 - 只有 Gradle 任务请求了 `assembleDebug` 或 `installDebug` 时才生成 Beta：基线为下一补丁号 `X.Y.(Z+1)-beta.N`，`versionName` 与递增后的 `versionCode` 持久化到 `build/beta-version.properties`（已被 `build/` 忽略），每次 `assembleDebug` 递增 Beta 序号且 `versionCode` 严格递增。`assembleRelease` 将 Beta 显示序号重置为 0，但不回退持久化最大 `versionCode`。
 - `testDebugUnitTest`、`lintDebug`、IDE sync 等非 APK 打包任务不修改 `beta-version.properties`，版本字段使用正式基线，保证单测版本稳定。
 - **不要把 `assembleDebug` 与 `assembleRelease` 放在同一条 Gradle 命令里混跑**（Beta 判定按整个 Gradle 调用的任务列表计算）。正式发版前分开执行：
