@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name=".debug.SimulatedPaymentActivity"
+            android:exported="true" />
+        <activity
+            android:name=".debug.SimulatedOcrOnlyActivity"
+            android:exported="true" />
+        <activity
+            android:name=".debug.SimulatedQianjiSyncActivity"
+            android:exported="true" />
+        <activity
+            android:name=".debug.DebugFixtureActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <receiver
+            android:name=".debug.DebugCommandReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.qianjiassistant.app.debug.ACTION" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

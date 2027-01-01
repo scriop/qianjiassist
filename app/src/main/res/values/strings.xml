@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">钱迹自动记账助手</string>
+    <string name="accessibility_service_description">用于在本机识别您明确启用的微信支付成功、支付宝支付成功页面，以及仅在您手动点击同步后读取钱迹分类/资产管理页。不读取支付密码与聊天内容，数据仅保存在本机。</string>
+</resources>
