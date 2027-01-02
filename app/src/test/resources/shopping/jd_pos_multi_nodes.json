@@ -1,0 +1,183 @@
+{
+ "sample": "jd_pos_multi",
+ "platform": "jd",
+ "width": 1280,
+ "height": 2844,
+ "nodes": [
+  {
+   "text": "完成",
+   "left": 618,
+   "top": 192,
+   "right": 753,
+   "bottom": 260
+  },
+  {
+   "text": "京东",
+   "left": 158,
+   "top": 372,
+   "right": 259,
+   "bottom": 424
+  },
+  {
+   "text": "京东超市",
+   "left": 381,
+   "top": 498,
+   "right": 518,
+   "bottom": 534
+  },
+  {
+   "text": "高露洁（Col...",
+   "left": 542,
+   "top": 491,
+   "right": 857,
+   "bottom": 541
+  },
+  {
+   "text": "到手¥12.13",
+   "left": 943,
+   "top": 483,
+   "right": 1225,
+   "bottom": 538
+  },
+  {
+   "text": "数量 ×1, 【绵密泡泡体",
+   "left": 371,
+   "top": 576,
+   "right": 837,
+   "bottom": 621
+  },
+  {
+   "text": "¥13",
+   "left": 1150,
+   "top": 562,
+   "right": 1224,
+   "bottom": 602
+  },
+  {
+   "text": "无理由退货政策 · 7天价保",
+   "left": 371,
+   "top": 651,
+   "right": 862,
+   "bottom": 694
+  },
+  {
+   "text": "退款/售后",
+   "left": 461,
+   "top": 833,
+   "right": 645,
+   "bottom": 876
+  },
+  {
+   "text": "加购物车",
+   "left": 730,
+   "top": 833,
+   "right": 897,
+   "bottom": 876
+  },
+  {
+   "text": "京东超市",
+   "left": 381,
+   "top": 976,
+   "right": 518,
+   "bottom": 1011
+  },
+  {
+   "text": "清扬（CLEAR...",
+   "left": 542,
+   "top": 969,
+   "right": 891,
+   "bottom": 1017
+  },
+  {
+   "text": "到手¥8.34",
+   "left": 955,
+   "top": 961,
+   "right": 1225,
+   "bottom": 1016
+  },
+  {
+   "text": "数量 ×1, 冰凉酷爽型20",
+   "left": 371,
+   "top": 1053,
+   "right": 854,
+   "bottom": 1099
+  },
+  {
+   "text": "无理由退货政策 · 7天价保",
+   "left": 371,
+   "top": 1128,
+   "right": 862,
+   "bottom": 1171
+  },
+  {
+   "text": "查看全部商品",
+   "left": 474,
+   "top": 1446,
+   "right": 809,
+   "bottom": 1495
+  },
+  {
+   "text": "实付款",
+   "left": 56,
+   "top": 1558,
+   "right": 201,
+   "bottom": 1607
+  },
+  {
+   "text": "共减¥4.58",
+   "left": 650,
+   "top": 1558,
+   "right": 876,
+   "bottom": 1607
+  },
+  {
+   "text": "合计¥43.22",
+   "left": 906,
+   "top": 1557,
+   "right": 1220,
+   "bottom": 1609
+  },
+  {
+   "text": "订单编号",
+   "left": 56,
+   "top": 1661,
+   "right": 250,
+   "bottom": 1710
+  },
+  {
+   "text": "2027020299000001",
+   "left": 660,
+   "top": 1664,
+   "right": 1100,
+   "bottom": 1710
+  },
+  {
+   "text": "复制",
+   "left": 1128,
+   "top": 1662,
+   "right": 1222,
+   "bottom": 1711
+  },
+  {
+   "text": "支付方式",
+   "left": 57,
+   "top": 1768,
+   "right": 247,
+   "bottom": 1815
+  },
+  {
+   "text": "微信支付",
+   "left": 989,
+   "top": 1766,
+   "right": 1221,
+   "bottom": 1815
+  },
+  {
+   "text": "专属推荐",
+   "left": 56,
+   "top": 2055,
+   "right": 275,
+   "bottom": 2111
+  }
+ ]
+}

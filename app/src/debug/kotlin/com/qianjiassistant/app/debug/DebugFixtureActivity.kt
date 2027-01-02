@@ -31,6 +31,27 @@ class DebugFixtureActivity : ComponentActivity() {
             }.start()
             return
         }
+        if (cmd == "ocr_spans") {
+            Thread {
+                val result = runOcrSpansDump()
+                getExternalFilesDir("ocr_bench")?.let { dir ->
+                    File(dir, "spans_result.json").writeText(result.toString(2), Charsets.UTF_8)
+                }
+                runOnUiThread { finish() }
+            }.start()
+            return
+        }
+        if (cmd == "ocr_bench") {
+            Thread {
+                val result = runOcrBench()
+                File(filesDir, "ocr_bench_result.json").writeText(result.toString(2), Charsets.UTF_8)
+                getExternalFilesDir("ocr_bench")?.let { dir ->
+                    File(dir, "result.json").writeText(result.toString(2), Charsets.UTF_8)
+                }
+                runOnUiThread { finish() }
+            }.start()
+            return
+        }
 
         val store = LocalStore.get(this)
         when (cmd) {
@@ -151,6 +172,130 @@ class DebugFixtureActivity : ComponentActivity() {
             c.drawText(text, if (text.startsWith("¥") || text == "支付成功") 380f else 70f, y, p)
         }
         return bmp
+    }
+
+    private fun runOcrSpansDump(): JSONObject {
+        val out = JSONObject()
+        val dir = File(getExternalFilesDir("ocr_bench"), "images")
+        val files = dir.listFiles { f -> f.extension.lowercase() in listOf("jpg", "png", "jpeg") }?.sortedBy { it.name } ?: emptyList()
+        val engine = com.qianjiassistant.app.ocr.PaddleOcrEngine.get(this)
+        val arr = org.json.JSONArray()
+        for (f in files) {
+            val bmp = android.graphics.BitmapFactory.decodeFile(f.absolutePath) ?: continue
+            val run = engine.recognize(bmp)
+            val item = JSONObject().put("image", f.name).put("w", bmp.width).put("h", bmp.height).put("durationMs", run.durationMs)
+            val spansArr = org.json.JSONArray()
+            for (s in run.spans) {
+                spansArr.put(JSONObject().put("text", s.text).put("conf", s.confidence.toDouble())
+                    .put("l", s.l).put("t", s.t).put("r", s.r).put("b", s.b))
+            }
+            item.put("spans", spansArr)
+            if (f.name.startsWith("wechat_")) {
+                val ex = com.qianjiassistant.app.core.ocr.OcrBillParser.parseWeChat(run.spans, System.currentTimeMillis(), bmp.height)
+                item.put("wechatParse", if (ex == null) JSONObject.NULL else JSONObject()
+                    .put("amountCents", ex.amountCents).put("merchant", ex.merchant).put("payMethod", ex.payMethod ?: "")
+                    .put("orderNo", ex.orderNo ?: "").put("timeMillis", ex.timeMillis ?: 0L))
+            } else {
+                val platform = when {
+                    f.name.startsWith("tb_") -> com.qianjiassistant.app.core.shopping.ShoppingPlatform.TB
+                    f.name.startsWith("vip_") -> com.qianjiassistant.app.core.shopping.ShoppingPlatform.VIP
+                    else -> com.qianjiassistant.app.core.shopping.ShoppingPlatform.PDD
+                }
+                val nodes = run.spans.filter { it.text.isNotBlank() }.map { s ->
+                    com.qianjiassistant.app.core.NodeSnapshot(text = s.text, left = s.l, top = s.t, right = s.r, bottom = s.b)
+                }
+                val outcome = com.qianjiassistant.app.core.shopping.OrderDetailEngine.parseNodes(platform, nodes, System.currentTimeMillis(), bmp.height)
+                val pJson = when (outcome) {
+                    is com.qianjiassistant.app.core.shopping.OrderParseOutcome.Parsed -> JSONObject()
+                        .put("kind", "Parsed").put("amountCents", outcome.candidate.amountCents)
+                        .put("remark", outcome.candidate.remark).put("orderNo", outcome.candidate.orderNo ?: "")
+                    is com.qianjiassistant.app.core.shopping.OrderParseOutcome.Skip -> JSONObject().put("kind", "Skip").put("reason", outcome.reason)
+                    is com.qianjiassistant.app.core.shopping.OrderParseOutcome.Reject -> JSONObject().put("kind", "Reject").put("reason", outcome.reason)
+                }
+                item.put("shoppingParseNodes", pJson)
+            }
+            arr.put(item)
+            bmp.recycle()
+        }
+        out.put("items", arr)
+        return out
+    }
+
+    private fun runOcrBench(): JSONObject {
+        val out = JSONObject()
+        val dir = File(getExternalFilesDir("ocr_bench"), "images")
+        val files = dir.listFiles { f -> f.extension.lowercase() in listOf("jpg", "png", "jpeg") }?.sortedBy { it.name } ?: emptyList()
+        out.put("coldLoadMs", com.qianjiassistant.app.ocr.PaddleOcrEngine.get(this).coldLoadMs)
+        val engine = com.qianjiassistant.app.ocr.PaddleOcrEngine.get(this)
+        // 预热一次避免冷启动初始化混入对照耗时。
+        val warmup = Bitmap.createBitmap(480, 320, Bitmap.Config.ARGB_8888)
+        engine.recognize(warmup)
+        warmup.recycle()
+
+        val legacyOpt = com.qianjiassistant.app.ocr.OcrRunOptions(
+            limitMinSide = 640, maxLongSide = 1024, mergeHorizontal = true, maxBoxes = 48,
+            enableCls = true, decodeFullTimeSteps = true,
+        )
+        val tunedOpt = com.qianjiassistant.app.ocr.OcrRunOptions()
+
+        val arr = org.json.JSONArray()
+        for (f in files) {
+            val fullBmp = android.graphics.BitmapFactory.decodeFile(f.absolutePath) ?: continue
+            val platform = when {
+                f.name.startsWith("jd_") -> com.qianjiassistant.app.core.shopping.ShoppingPlatform.JD
+                f.name.startsWith("tb_") -> com.qianjiassistant.app.core.shopping.ShoppingPlatform.TB
+                f.name.startsWith("vip_") -> com.qianjiassistant.app.core.shopping.ShoppingPlatform.VIP
+                else -> com.qianjiassistant.app.core.shopping.ShoppingPlatform.PDD
+            }
+            val item = JSONObject().put("image", f.name).put("w", fullBmp.width).put("h", fullBmp.height)
+            val modeSpecs = listOf(
+                "legacy" to legacyOpt,
+                "t1280" to tunedOpt.copy(maxLongSide = 1280, limitMinSide = 736),
+                "t1600" to tunedOpt,
+                "t2240" to tunedOpt.copy(maxLongSide = 2240, limitMinSide = 960),
+            )
+            for ((mode, opts) in modeSpecs) {
+                val topCrop = if (mode != "legacy" && fullBmp.height >= 600) minOf((fullBmp.height * 0.045f).toInt(), 170) else 0
+                val input = if (topCrop > 0) Bitmap.createBitmap(fullBmp, 0, topCrop, fullBmp.width, fullBmp.height - topCrop) else fullBmp
+                val runTimes = ArrayList<Long>()
+                var lastRun = engine.recognize(input, opts)
+                for (r in 0 until 1) {
+                    val t0 = SystemClock.elapsedRealtime()
+                    lastRun = engine.recognize(input, opts)
+                    runTimes.add(SystemClock.elapsedRealtime() - t0)
+                }
+                val st = engine.lastStageTimings
+                val mappedSpans = lastRun.spans.map { s -> s.copy(t = s.t + topCrop, b = s.b + topCrop) }
+                val nodes = mappedSpans.filter { it.text.isNotBlank() }.map { s ->
+                    com.qianjiassistant.app.core.NodeSnapshot(text = s.text, left = s.l, top = s.t, right = s.r, bottom = s.b)
+                }
+                val outcome = com.qianjiassistant.app.core.shopping.OrderDetailEngine.parseNodes(platform, nodes, System.currentTimeMillis(), fullBmp.height)
+                val parsedJson = when (outcome) {
+                    is com.qianjiassistant.app.core.shopping.OrderParseOutcome.Parsed -> JSONObject()
+                        .put("kind", "Parsed").put("amountCents", outcome.candidate.amountCents)
+                        .put("remark", outcome.candidate.remark).put("orderNo", outcome.candidate.orderNo ?: "")
+                    is com.qianjiassistant.app.core.shopping.OrderParseOutcome.Skip -> JSONObject().put("kind", "Skip").put("reason", outcome.reason)
+                    is com.qianjiassistant.app.core.shopping.OrderParseOutcome.Reject -> JSONObject().put("kind", "Reject").put("reason", outcome.reason)
+                }
+                val spansArr = org.json.JSONArray()
+                for (s in lastRun.spans) {
+                    spansArr.put(JSONObject().put("text", s.text).put("conf", s.confidence.toDouble())
+                        .put("l", s.l).put("t", s.t).put("r", s.r).put("b", s.b))
+                }
+                item.put(mode, JSONObject()
+                    .put("durationMs", lastRun.durationMs)
+                    .put("runsMs", runTimes.joinToString(",") { it.toString() })
+                    .put("preMs", st.preMs).put("detMs", st.detMs).put("clsMs", st.clsMs).put("recMs", st.recMs)
+                    .put("spanCount", lastRun.spans.size)
+                    .put("parsed", parsedJson)
+                    .put("spans", spansArr))
+                if (input !== fullBmp) input.recycle()
+            }
+            fullBmp.recycle()
+            arr.put(item)
+        }
+        out.put("items", arr)
+        return out
     }
 
     private fun runOcrSelfTest(): JSONObject {

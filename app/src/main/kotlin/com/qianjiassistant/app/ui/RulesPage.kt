@@ -98,7 +98,6 @@ fun RulesPage(
     var renameInput by remember { mutableStateOf("") }
     var renameError by remember { mutableStateOf<String?>(null) }
     var renameSession by remember { mutableIntStateOf(0) }
-    var pendingDeleteGroupId by remember { mutableStateOf<String?>(null) }
 
     val importFileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -283,11 +282,6 @@ fun RulesPage(
                         renameGroupId = action.groupId
                     }
                 }
-                is PendingGroupSheetAction.DeleteGroup -> {
-                    if (store.ruleGroups.value.any { it.id == action.groupId }) {
-                        pendingDeleteGroupId = action.groupId
-                    }
-                }
                 null -> Unit
             }
         },
@@ -415,33 +409,4 @@ fun RulesPage(
         }
     }
 
-    val deleteTarget = groups.firstOrNull { it.id == pendingDeleteGroupId }
-    GlassDialog(
-        show = pendingDeleteGroupId != null,
-        onDismissRequest = { pendingDeleteGroupId = null },
-        backdrop = backdrop,
-        title = "删除规则组？",
-        summary = deleteTarget?.let { "将从本机删除规则组「${it.name}」及其中 ${it.rules.size} 条规则，不影响钱迹 App 内已有账单。" }
-            ?: "将从本机删除该规则组及其中全部规则，不影响钱迹 App 内已有账单。",
-    ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-            GlassDialogButton(
-                onClick = { pendingDeleteGroupId = null },
-                modifier = Modifier.weight(1f),
-                role = GlassDialogButtonRole.Normal,
-            ) { Text("取消", style = MiuixTheme.textStyles.button) }
-            GlassDialogButton(
-                onClick = {
-                    val id = pendingDeleteGroupId
-                    pendingDeleteGroupId = null
-                    if (id != null) {
-                        store.deleteRuleGroup(id)
-                        store.emitMessage("已删除规则组")
-                    }
-                },
-                modifier = Modifier.weight(1f),
-                role = GlassDialogButtonRole.Destructive,
-            ) { Text("删除", style = MiuixTheme.textStyles.button) }
-        }
-    }
 }

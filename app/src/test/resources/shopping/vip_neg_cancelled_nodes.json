@@ -1,0 +1,296 @@
+{
+  "sample": "vip_neg_cancelled",
+  "platform": "vip",
+  "width": 1440,
+  "height": 3200,
+  "orderNoMasked": "202702029906240",
+  "nodes": [
+    {
+      "text": "4",
+      "left": 816,
+      "top": 53,
+      "right": 1343,
+      "bottom": 118
+    },
+    {
+      "text": "19:44 @",
+      "left": 96,
+      "top": 65,
+      "right": 315,
+      "bottom": 112
+    },
+    {
+      "text": "V",
+      "left": 1179,
+      "top": 203,
+      "right": 1247,
+      "bottom": 253
+    },
+    {
+      "text": "已取消",
+      "left": 617,
+      "top": 225,
+      "right": 826,
+      "bottom": 287
+    },
+    {
+      "text": "分享",
+      "left": 1173,
+      "top": 278,
+      "right": 1250,
+      "bottom": 318
+    },
+    {
+      "text": "取消原因：商品拍错了（规格/尺码/颜色/数量等）。",
+      "left": 196,
+      "top": 328,
+      "right": 1224,
+      "bottom": 371
+    },
+    {
+      "text": "100%正品丨官方自营·中国人保承保",
+      "left": 80,
+      "top": 465,
+      "right": 964,
+      "bottom": 509
+    },
+    {
+      "text": "唯品会自营",
+      "left": 83,
+      "top": 603,
+      "right": 372,
+      "bottom": 653
+    },
+    {
+      "text": "杉杉【90鹅绒+绵羊毛领..：",
+      "left": 427,
+      "top": 725,
+      "right": 1057,
+      "bottom": 765
+    },
+    {
+      "text": "优惠后￥474",
+      "left": 1118,
+      "top": 728,
+      "right": 1362,
+      "bottom": 762
+    },
+    {
+      "text": "舌绒",
+      "left": 83,
+      "top": 784,
+      "right": 151,
+      "bottom": 831
+    },
+    {
+      "text": "￥499",
+      "left": 1266,
+      "top": 787,
+      "right": 1372,
+      "bottom": 825
+    },
+    {
+      "text": "藏青色；XL",
+      "left": 421,
+      "top": 803,
+      "right": 665,
+      "bottom": 846
+    },
+    {
+      "text": "x1",
+      "left": 1308,
+      "top": 843,
+      "right": 1369,
+      "bottom": 881
+    },
+    {
+      "text": "600+",
+      "left": 96,
+      "top": 884,
+      "right": 131,
+      "bottom": 906
+    },
+    {
+      "text": "【安心购[7天无理由退换]",
+      "left": 437,
+      "top": 928,
+      "right": 848,
+      "bottom": 962
+    },
+    {
+      "text": "加入购物车",
+      "left": 1086,
+      "top": 1118,
+      "right": 1324,
+      "bottom": 1162
+    },
+    {
+      "text": "海澜之家雅黑时尚通勤男..：优惠后￥254",
+      "left": 424,
+      "top": 1256,
+      "right": 1366,
+      "bottom": 1300
+    },
+    {
+      "text": "￥259",
+      "left": 1272,
+      "top": 1318,
+      "right": 1369,
+      "bottom": 1356
+    },
+    {
+      "text": "黑色加绒款；42",
+      "left": 424,
+      "top": 1334,
+      "right": 774,
+      "bottom": 1378
+    },
+    {
+      "text": "X1",
+      "left": 1305,
+      "top": 1375,
+      "right": 1369,
+      "bottom": 1412
+    },
+    {
+      "text": "安心购7天无理由退换",
+      "left": 437,
+      "top": 1462,
+      "right": 858,
+      "bottom": 1493
+    },
+    {
+      "text": "换」供应商质保",
+      "left": 835,
+      "top": 1462,
+      "right": 1080,
+      "bottom": 1496
+    },
+    {
+      "text": "加入购物车",
+      "left": 1086,
+      "top": 1650,
+      "right": 1324,
+      "bottom": 1696
+    },
+    {
+      "text": "应付",
+      "left": 73,
+      "top": 1787,
+      "right": 183,
+      "bottom": 1840
+    },
+    {
+      "text": "（共减￥30）￥728",
+      "left": 993,
+      "top": 1796,
+      "right": 1366,
+      "bottom": 1840
+    },
+    {
+      "text": "订单编号",
+      "left": 77,
+      "top": 1921,
+      "right": 552,
+      "bottom": 1965
+    },
+    {
+      "text": "202702029906240",
+      "left": 838,
+      "top": 1921,
+      "right": 1366,
+      "bottom": 1965
+    },
+    {
+      "text": "更多服务〉",
+      "left": 1131,
+      "top": 2112,
+      "right": 1356,
+      "bottom": 2159
+    },
+    {
+      "text": "客户服务",
+      "left": 73,
+      "top": 2118,
+      "right": 308,
+      "bottom": 2168
+    },
+    {
+      "text": "退款何时到账",
+      "left": 112,
+      "top": 2253,
+      "right": 417,
+      "bottom": 2296
+    },
+    {
+      "text": "取消的订单可以恢复吗",
+      "left": 498,
+      "top": 2253,
+      "right": 993,
+      "bottom": 2296
+    },
+    {
+      "text": "订单自动被取消",
+      "left": 1076,
+      "top": 2253,
+      "right": 1388,
+      "bottom": 2296
+    },
+    {
+      "text": "暖绒裤",
+      "left": 61,
+      "top": 2612,
+      "right": 208,
+      "bottom": 2662
+    },
+    {
+      "text": "亲肤软暖厚实",
+      "left": 61,
+      "top": 2668,
+      "right": 231,
+      "bottom": 2703
+    },
+    {
+      "text": "420G",
+      "left": 70,
+      "top": 2737,
+      "right": 135,
+      "bottom": 2759
+    },
+    {
+      "text": "国",
+      "left": 64,
+      "top": 2853,
+      "right": 128,
+      "bottom": 2884
+    },
+    {
+      "text": "它",
+      "left": 41,
+      "top": 2943,
+      "right": 125,
+      "bottom": 3000
+    },
+    {
+      "text": "删除订单",
+      "left": 848,
+      "top": 2978,
+      "right": 1073,
+      "bottom": 3031
+    },
+    {
+      "text": "再次购买",
+      "left": 1150,
+      "top": 2981,
+      "right": 1372,
+      "bottom": 3031
+    },
+    {
+      "text": "客服",
+      "left": 38,
+      "top": 3018,
+      "right": 128,
+      "bottom": 3059
+    }
+  ]
+}

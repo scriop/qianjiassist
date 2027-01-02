@@ -90,12 +90,6 @@ fun SettingsPage(
                         onClick = { onOpenSection(AppRoute.QianjiConfig) },
                     )
                     ArrowPreference(
-                        title = "同步钱迹数据",
-                        summary = "本地分类 ${categories.size} 项 · 账户 ${accounts.size} 项 · 手动同步",
-                        insideMargin = CompactRowMargin,
-                        onClick = { onOpenSection(AppRoute.QianjiData) },
-                    )
-                    ArrowPreference(
                         title = "本地分类与账户",
                         summary = "分类维护 · 账户查看与本地清理",
                         insideMargin = CompactRowMargin,
@@ -109,7 +103,7 @@ fun SettingsPage(
                 Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 12.dp)) {
                     ArrowPreference(
                         title = "识别与自动化",
-                        summary = "自动识别${onOff(settings.autoRecognize)} · 直接提交${onOff(settings.directSubmit)} · OCR${onOff(settings.wechatOcrFallbackEnabled)}",
+                        summary = "直接提交${onOff(settings.directSubmit)} · 微信 OCR${onOff(settings.wechatOcrFallbackEnabled)}",
                         insideMargin = CompactRowMargin,
                         onClick = { onOpenSection(AppRoute.Automation) },
                     )

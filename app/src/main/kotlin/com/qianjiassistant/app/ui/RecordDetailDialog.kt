@@ -1,5 +1,6 @@
 package com.qianjiassistant.app.ui
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -49,55 +50,92 @@ fun RecordDetailDialog(
         backdrop = backdrop,
         onDismissRequest = { if (!busy) onDismissRequest() },
         onDismissFinished = onDismissFinished,
+        title = null,
+        summary = null,
     ) {
-        val r = record
-        if (r == null) return@GlassDialog
+        val r = record ?: return@GlassDialog
 
-        Column(
+        AnimatedContent(
+            targetState = deleteConfirm,
             modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            SourceAppIcon(source = r.source, size = 56.dp)
-
-            Text(
-                text = r.merchant.ifBlank { "未命名商户" },
-                style = MiuixTheme.textStyles.title3,
-                fontWeight = FontWeight.Medium,
-                color = MiuixTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-
-            Text(
-                text = recordAmountDisplay(r.type, r.amountCents),
-                style = MiuixTheme.textStyles.title2,
-                fontWeight = FontWeight.Medium,
-                color = amountColorForType(r.type),
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-
-            RecordStatusBadge(status = r.status)
-
-            GlassCard(
-                modifier = Modifier.fillMaxWidth(),
-                insideMargin = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    DetailFieldRow("时间", TimeFormats.format(r.timeMillis).substring(0, 16))
-                    DetailFieldRow("识别源", r.source)
-                    DetailFieldRow("账本", bookOrUnset(r.bookName))
-                    DetailFieldRow("账户", accountOrUnset(r.accountName))
+        ) { confirm ->
+            if (confirm) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = "删除这条识别记录？",
+                        style = MiuixTheme.textStyles.title4,
+                        fontWeight = FontWeight.Medium,
+                        color = MiuixTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                    )
+                    Text(
+                        text = "仅删除本机记录，不影响钱迹已有账单，删除后不可恢复。",
+                        style = MiuixTheme.textStyles.body1,
+                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                    )
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        GlassDialogButton(
+                            onClick = { onDeleteConfirmChange(false) },
+                            enabled = !busy,
+                            role = GlassDialogButtonRole.Normal,
+                            modifier = Modifier.weight(1f),
+                        ) { Text("取消", style = MiuixTheme.textStyles.button) }
+                        GlassDialogButton(
+                            onClick = onConfirmDelete,
+                            enabled = !busy,
+                            role = GlassDialogButtonRole.Destructive,
+                            modifier = Modifier.weight(1f),
+                        ) { Text("确认删除", style = MiuixTheme.textStyles.button) }
+                    }
                 }
-            }
+            } else {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                SourceAppIcon(source = r.source, size = 56.dp)
 
-            if (!deleteConfirm) {
+                Text(
+                    text = r.merchant.ifBlank { "未命名商户" },
+                    style = MiuixTheme.textStyles.title3,
+                    fontWeight = FontWeight.Medium,
+                    color = MiuixTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+
+                Text(
+                    text = recordAmountDisplay(r.type, r.amountCents),
+                    style = MiuixTheme.textStyles.title2,
+                    fontWeight = FontWeight.Medium,
+                    color = amountColorForType(r.type),
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+
+                RecordStatusBadge(status = r.status)
+
+                GlassCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    insideMargin = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        DetailFieldRow("时间", TimeFormats.format(r.timeMillis).substring(0, 16))
+                        DetailFieldRow("识别源", r.source)
+                        DetailFieldRow("账本", bookOrUnset(r.bookName))
+                        DetailFieldRow("账户", accountOrUnset(r.accountName))
+                    }
+                }
+
                 if (onSaveAsRule != null && r.merchant.isNotBlank()) {
                     GlassCard(modifier = Modifier.fillMaxWidth(), insideMargin = PaddingValues(0.dp)) {
                         ArrowPreference(
@@ -150,39 +188,9 @@ fun RecordDetailDialog(
                 ) {
                     Text("删除记录", style = MiuixTheme.textStyles.button, maxLines = 1)
                 }
-            } else {
-                Text(
-                    text = "仅删除本机这条识别记录，不影响钱迹账单",
-                    style = MiuixTheme.textStyles.body1,
-                    color = MiuixTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    GlassDialogButton(
-                        onClick = { onDeleteConfirmChange(false) },
-                        enabled = !busy,
-                        role = GlassDialogButtonRole.Normal,
-                        insideMargin = PaddingValues(horizontal = 12.dp),
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Text("取消", style = MiuixTheme.textStyles.button, maxLines = 1)
-                    }
-                    GlassDialogButton(
-                        onClick = onConfirmDelete,
-                        enabled = !busy,
-                        role = GlassDialogButtonRole.Destructive,
-                        insideMargin = PaddingValues(horizontal = 12.dp),
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Text("确认删除", style = MiuixTheme.textStyles.button, maxLines = 1)
-                    }
-                }
             }
         }
+    }
     }
 }
 

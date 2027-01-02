@@ -410,6 +410,7 @@ fun MainScreen(
                                             bottomContentPadding = bottomNavSpace,
                                             onRequestNotificationPermission = onRequestNotificationPermission,
                                             onManualAdd = { openManualSheet() },
+                                            onOpenListeningApps = { pushAppRouteOnce(backStack, AppRoute.ListeningApps) },
                                         )
                                         1 -> RecognitionPage(
                                             store = store,
@@ -454,12 +455,7 @@ fun MainScreen(
                 }
                 entry<AppRoute.QianjiConfig> {
                     DetailRouteBackdrop(record = topRoute == AppRoute.QianjiConfig, backdrop = shellBackdrop) {
-                        QianjiConfigDetailPage(store = store, settings = settings, onBack = onBack)
-                    }
-                }
-                entry<AppRoute.QianjiData> {
-                    DetailRouteBackdrop(record = topRoute == AppRoute.QianjiData, backdrop = shellBackdrop) {
-                        QianjiDataDetailPage(
+                        QianjiConfigDetailPage(
                             store = store,
                             settings = settings,
                             categoriesCount = categories.size,
@@ -560,11 +556,11 @@ fun MainScreen(
                             onBack = onBack,
                             onOpenIconPicker = { openIconPickerSession(it) },
                             onOpenQianjiData = {
-                                val idx = backStack.lastIndexOf(AppRoute.QianjiData)
+                                val idx = backStack.lastIndexOf(AppRoute.QianjiConfig)
                                 if (idx >= 0) {
                                     while (backStack.lastIndex > idx) backStack.removeAt(backStack.lastIndex)
                                 } else {
-                                    pushAppRouteOnce(backStack, AppRoute.QianjiData)
+                                    pushAppRouteOnce(backStack, AppRoute.QianjiConfig)
                                 }
                             },
                             actionHost = localActionHost,
@@ -578,6 +574,16 @@ fun MainScreen(
                             store = store,
                             settings = settings,
                             backdrop = if (blurSupported) shellBackdrop else null,
+                            onBack = onBack,
+                            onOpenRoute = onOpenSection,
+                        )
+                    }
+                }
+                entry<AppRoute.ListeningApps> {
+                    DetailRouteBackdrop(record = topRoute == AppRoute.ListeningApps, backdrop = shellBackdrop) {
+                        ListeningAppsPage(
+                            store = store,
+                            settings = settings,
                             onBack = onBack,
                         )
                     }
@@ -625,6 +631,7 @@ fun MainScreen(
                             settings = settings,
                             backdrop = if (blurSupported) shellBackdrop else null,
                             onBack = onBack,
+                            onOpenLocalData = { pushAppRouteOnce(backStack, AppRoute.LocalData) },
                         )
                     }
                 }

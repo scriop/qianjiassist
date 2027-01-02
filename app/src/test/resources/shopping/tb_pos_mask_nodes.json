@@ -1,0 +1,303 @@
+{
+  "sample": "tb_pos_mask",
+  "platform": "tb",
+  "width": 1440,
+  "height": 3200,
+  "orderNoMasked": "202702029906380",
+  "nodes": [
+    {
+      "text": "8",
+      "left": 826,
+      "top": 56,
+      "right": 1346,
+      "bottom": 115
+    },
+    {
+      "text": "19:36 @",
+      "left": 99,
+      "top": 68,
+      "right": 311,
+      "bottom": 115
+    },
+    {
+      "text": "交易成功",
+      "left": 562,
+      "top": 240,
+      "right": 877,
+      "bottom": 306
+    },
+    {
+      "text": ".",
+      "left": 93,
+      "top": 450,
+      "right": 125,
+      "bottom": 475
+    },
+    {
+      "text": "ZD振德旗舰店",
+      "left": 228,
+      "top": 731,
+      "right": 601,
+      "bottom": 778
+    },
+    {
+      "text": "ZD",
+      "left": 90,
+      "top": 750,
+      "right": 167,
+      "bottom": 787
+    },
+    {
+      "text": "直播中〉",
+      "left": 1176,
+      "top": 765,
+      "right": 1382,
+      "bottom": 815
+    },
+    {
+      "text": "振德",
+      "left": 73,
+      "top": 800,
+      "right": 176,
+      "bottom": 840
+    },
+    {
+      "text": "88VIP好评率98%，客服满意度95%",
+      "left": 228,
+      "top": 815,
+      "right": 967,
+      "bottom": 859
+    },
+    {
+      "text": "川",
+      "left": 176,
+      "top": 840,
+      "right": 196,
+      "bottom": 862
+    },
+    {
+      "text": "振德医用外科口罩医疗一次性..",
+      "left": 427,
+      "top": 971,
+      "right": 1131,
+      "bottom": 1015
+    },
+    {
+      "text": "√￥19.9",
+      "left": 1179,
+      "top": 978,
+      "right": 1378,
+      "bottom": 1012
+    },
+    {
+      "text": "100只1",
+      "left": 80,
+      "top": 1059,
+      "right": 122,
+      "bottom": 1078
+    },
+    {
+      "text": "成人白10只*10袋【100只】",
+      "left": 427,
+      "top": 1062,
+      "right": 973,
+      "bottom": 1103
+    },
+    {
+      "text": "x2",
+      "left": 1317,
+      "top": 1062,
+      "right": 1388,
+      "bottom": 1109
+    },
+    {
+      "text": "低阻透",
+      "left": 86,
+      "top": 1100,
+      "right": 163,
+      "bottom": 1118
+    },
+    {
+      "text": "【退货宝]7天价保]假一赔四]>",
+      "left": 421,
+      "top": 1140,
+      "right": 1006,
+      "bottom": 1184
+    },
+    {
+      "text": "透气度升2",
+      "left": 86,
+      "top": 1153,
+      "right": 160,
+      "bottom": 1175
+    },
+    {
+      "text": "实付价￥9.48",
+      "left": 424,
+      "top": 1221,
+      "right": 726,
+      "bottom": 1268
+    },
+    {
+      "text": "备忘",
+      "left": 1221,
+      "top": 1221,
+      "right": 1388,
+      "bottom": 1271
+    },
+    {
+      "text": "闲鱼转卖",
+      "left": 462,
+      "top": 1337,
+      "right": 671,
+      "bottom": 1384
+    },
+    {
+      "text": "申请售后",
+      "left": 793,
+      "top": 1337,
+      "right": 999,
+      "bottom": 1384
+    },
+    {
+      "text": "加入购物车",
+      "left": 1096,
+      "top": 1337,
+      "right": 1353,
+      "bottom": 1384
+    },
+    {
+      "text": "商品总价",
+      "left": 57,
+      "top": 1512,
+      "right": 295,
+      "bottom": 1562
+    },
+    {
+      "text": "￥39.8",
+      "left": 1202,
+      "top": 1512,
+      "right": 1385,
+      "bottom": 1565
+    },
+    {
+      "text": "店铺优惠",
+      "left": 141,
+      "top": 1684,
+      "right": 350,
+      "bottom": 1731
+    },
+    {
+      "text": "®",
+      "left": 73,
+      "top": 1687,
+      "right": 118,
+      "bottom": 1728
+    },
+    {
+      "text": "-¥19>",
+      "left": 1192,
+      "top": 1687,
+      "right": 1382,
+      "bottom": 1737
+    },
+    {
+      "text": "-￥1.85",
+      "left": 1137,
+      "top": 1828,
+      "right": 1385,
+      "bottom": 1887
+    },
+    {
+      "text": "平台优惠",
+      "left": 141,
+      "top": 1831,
+      "right": 350,
+      "bottom": 1878
+    },
+    {
+      "text": "?",
+      "left": 77,
+      "top": 1840,
+      "right": 115,
+      "bottom": 1865
+    },
+    {
+      "text": "合计￥18.95",
+      "left": 1054,
+      "top": 1978,
+      "right": 1385,
+      "bottom": 2037
+    },
+    {
+      "text": "~共减￥20.85",
+      "left": 67,
+      "top": 1990,
+      "right": 453,
+      "bottom": 2037
+    },
+    {
+      "text": "订单信息",
+      "left": 61,
+      "top": 2184,
+      "right": 488,
+      "bottom": 2231
+    },
+    {
+      "text": "202702029906380",
+      "left": 729,
+      "top": 2184,
+      "right": 1378,
+      "bottom": 2228
+    },
+    {
+      "text": "订单保障 共7项",
+      "left": 61,
+      "top": 2337,
+      "right": 401,
+      "bottom": 2381
+    },
+    {
+      "text": "凭据：2026年11月27日下单交易快照>",
+      "left": 514,
+      "top": 2337,
+      "right": 1369,
+      "bottom": 2381
+    },
+    {
+      "text": "PODOOO",
+      "left": 851,
+      "top": 2756,
+      "right": 1170,
+      "bottom": 2787
+    },
+    {
+      "text": "闲鱼转卖",
+      "left": 405,
+      "top": 2978,
+      "right": 610,
+      "bottom": 3025
+    },
+    {
+      "text": "加入购物车",
+      "left": 742,
+      "top": 2978,
+      "right": 996,
+      "bottom": 3025
+    },
+    {
+      "text": "再买一单",
+      "left": 1125,
+      "top": 2978,
+      "right": 1337,
+      "bottom": 3028
+    },
+    {
+      "text": "客服更多",
+      "left": 51,
+      "top": 3025,
+      "right": 257,
+      "bottom": 3062
+    }
+  ]
+}

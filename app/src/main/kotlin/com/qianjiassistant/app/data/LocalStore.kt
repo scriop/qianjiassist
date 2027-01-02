@@ -52,6 +52,11 @@ class LocalStore private constructor(context: Context) {
     private val appContext = context.applicationContext
     private val prefs: SharedPreferences = context.applicationContext.getSharedPreferences("qianji_assistant_store", Context.MODE_PRIVATE)
     private val lock = Any()
+    private val recordsWriter = RecordsPersistenceWriter(
+        debounceMs = 400L,
+        latestListProvider = { synchronized(lock) { _records.value } },
+        sink = { json -> prefs.edit(commit = true) { putString("records", json) } },
+    )
 
     private val _settings = MutableStateFlow(loadSettings())
     val settings: StateFlow<AppSettings> = _settings
@@ -108,14 +113,19 @@ class LocalStore private constructor(context: Context) {
     }
 
     private fun persistDedupKeys() {
-        val keys = dedupTracker.snapshot()
-        prefs.edit { putString("dedup_keys", keys.joinToString("\u001F")) }
+        val snap = dedupTracker.snapshot()
+        recordsWriter.executeIo { prefs.edit { putString("dedup_keys", snap.joinToString("\u001F")) } }
     }
 
     fun markDedupNew(key: String): Boolean {
         val fresh = dedupTracker.markIfNew(key)
         if (fresh) persistDedupKeys()
         return fresh
+    }
+
+    private fun scheduleOrderNosPersist() {
+        val snap = orderNoTracker.snapshot()
+        recordsWriter.executeIo { prefs.edit { putString("order_nos_dedup", snap.joinToString("")) } }
     }
 
     private fun loadOrderNos(): List<String> {
@@ -127,9 +137,7 @@ class LocalStore private constructor(context: Context) {
         val clean = orderNo?.trim().orEmpty()
         if (clean.isEmpty()) return true
         val fresh = orderNoTracker.markIfNew(clean)
-        if (fresh) {
-            prefs.edit { putString("order_nos_dedup", orderNoTracker.snapshot().joinToString("")) }
-        }
+        if (fresh) scheduleOrderNosPersist()
         return fresh
     }
 
@@ -145,7 +153,7 @@ class LocalStore private constructor(context: Context) {
     fun removeOrderNoFromCache(orderNo: String?) = synchronized(lock) {
         val clean = orderNo?.trim().orEmpty()
         if (clean.isNotEmpty() && orderNoTracker.remove(clean)) {
-            prefs.edit { putString("order_nos_dedup", orderNoTracker.snapshot().joinToString("\u001F")) }
+            scheduleOrderNosPersist()
         }
     }
 
@@ -188,7 +196,7 @@ class LocalStore private constructor(context: Context) {
         prefs.edit { putString("settings", SettingsJson.toJson(next).toString()) }
         if (!next.keepHistory) {
             _records.value = _records.value.filter { it.status == RecordStatus.PENDING }
-            persistRecords(_records.value)
+            scheduleRecordsPersist()
         }
     }
 
@@ -468,88 +476,36 @@ class LocalStore private constructor(context: Context) {
         outcome.result
     }
 
+    fun updateAllRuleGroups(newGroups: List<RuleGroup>): Boolean = synchronized(lock) {
+        persistGroupsAndPublish(newGroups, commit = true)
+    }
+
     fun importRuleGroups(incoming: List<ParsedRuleGroup>, strategy: RuleImportStrategy): RuleImportResult = synchronized(lock) {
         val (next, result) = mergeImportedGroups(_ruleGroups.value, incoming, strategy)
         persistGroupsAndPublish(next, commit = true)
         result
     }
 
-    private fun loadRecords(): List<BillRecord> {
-        val raw = prefs.getString("records", "[]") ?: "[]"
-        return try {
-            val arr = JSONArray(raw)
-            (0 until arr.length()).mapNotNull { i ->
-                val o = arr.optJSONObject(i) ?: return@mapNotNull null
-                BillRecord(
-                    id = o.optString("id"),
-                    dedupKey = o.optString("dedupKey"),
-                    source = o.optString("source"),
-                    type = BillType.fromCode(o.optInt("type", 0)),
-                    amountCents = o.optLong("amountCents", 0L),
-                    merchant = o.optString("merchant"),
-                    payMethod = if (o.isNull("payMethod")) null else o.optString("payMethod").ifBlank { null },
-                    remark = o.optString("remark", ""),
-                    orderNo = if (o.isNull("orderNo")) null else o.optString("orderNo").ifBlank { null },
-                    timeMillis = o.optLong("timeMillis", 0L),
-                    status = RecordStatus.fromName(o.optString("status", "PENDING")),
-                    categoryPath = if (o.isNull("categoryPath")) null else o.optString("categoryPath").ifBlank { null },
-                    accountName = o.optString("accountName", ""),
-                    accountName2 = if (o.isNull("accountName2")) null else o.optString("accountName2").ifBlank { null },
-                    bookName = o.optString("bookName", ""),
-                    tags = o.optString("tags", ""),
-                    useCategoryPicker = o.optBoolean("useCategoryPicker", false),
-                    updatedAt = o.optLong("updatedAt", 0L),
-                    sourceChannel = o.optString("sourceChannel", "节点"),
-                    ocrConfidence = if (o.isNull("ocrConfidence")) null else o.optDouble("ocrConfidence").toFloat(),
-                    conflictNote = if (o.isNull("conflictNote")) null else o.optString("conflictNote").ifBlank { null },
-                )
-            }.filter { it.id.isNotEmpty() }.sortedByDescending { it.timeMillis }
-        } catch (_: Exception) {
-            emptyList()
-        }
+    private fun loadRecords(): List<BillRecord> =
+        parseBillRecordsJson(prefs.getString("records", "[]") ?: "[]")
+
+    private fun scheduleRecordsPersist() {
+        recordsWriter.onRecordsChanged()
     }
 
-    private fun persistRecords(list: List<BillRecord>, commit: Boolean = false) {
-        val arr = JSONArray()
-        list.take(500).forEach { r ->
-            arr.put(JSONObject().apply {
-                put("id", r.id)
-                put("dedupKey", r.dedupKey)
-                put("source", r.source)
-                put("type", r.type.code)
-                put("amountCents", r.amountCents)
-                put("merchant", r.merchant)
-                put("payMethod", r.payMethod ?: JSONObject.NULL)
-                put("remark", r.remark)
-                put("orderNo", r.orderNo ?: JSONObject.NULL)
-                put("timeMillis", r.timeMillis)
-                put("status", r.status.name)
-                put("categoryPath", r.categoryPath ?: JSONObject.NULL)
-                put("accountName", r.accountName)
-                put("accountName2", r.accountName2 ?: JSONObject.NULL)
-                put("bookName", r.bookName)
-                put("tags", r.tags)
-                put("useCategoryPicker", r.useCategoryPicker)
-                put("updatedAt", r.updatedAt)
-                put("sourceChannel", r.sourceChannel)
-                put("ocrConfidence", r.ocrConfidence?.toDouble() ?: JSONObject.NULL)
-                put("conflictNote", r.conflictNote ?: JSONObject.NULL)
-            })
-        }
-        prefs.edit(commit = commit) { putString("records", arr.toString()) }
-    }
+    internal fun flushRecordsBlocking(timeoutMs: Long = 800L): Boolean = recordsWriter.flushBlocking(timeoutMs)
 
     fun addRecord(record: BillRecord): Boolean = synchronized(lock) {
         if (_records.value.any { it.dedupKey == record.dedupKey }) return false
         _records.value = listOf(record) + _records.value.take(499)
-        persistRecords(_records.value, commit = true)
+        scheduleRecordsPersist()
         return true
     }
 
     fun updateRecord(id: String, transform: (BillRecord) -> BillRecord) = synchronized(lock) {
         val list = _records.value.map { if (it.id == id) transform(it) else it }
         _records.value = if (_settings.value.keepHistory) list else list.filter { it.status == RecordStatus.PENDING }
-        persistRecords(_records.value)
+        scheduleRecordsPersist()
     }
 
     fun removeRecordsByIds(ids: Set<String>): Int = synchronized(lock) {
@@ -557,7 +513,7 @@ class LocalStore private constructor(context: Context) {
         val targets = _records.value.filter { it.id in ids }
         if (targets.isEmpty()) return 0
         _records.value = removeRecordsByIdsInList(_records.value, ids)
-        persistRecords(_records.value)
+        scheduleRecordsPersist()
         var dedupChanged = false
         var orderChanged = false
         for (target in targets) {
@@ -567,9 +523,7 @@ class LocalStore private constructor(context: Context) {
             if (cleanOrder.isNotEmpty() && orderNoTracker.remove(cleanOrder)) orderChanged = true
         }
         if (dedupChanged) persistDedupKeys()
-        if (orderChanged) {
-            prefs.edit { putString("order_nos_dedup", orderNoTracker.snapshot().joinToString("\u001F")) }
-        }
+        if (orderChanged) scheduleOrderNosPersist()
         onLocalRecordsRemoved?.invoke()
         targets.size
     }
@@ -577,7 +531,7 @@ class LocalStore private constructor(context: Context) {
     fun removeRecord(id: String) = synchronized(lock) {
         val target = _records.value.firstOrNull { it.id == id }
         _records.value = _records.value.filterNot { it.id == id }
-        persistRecords(_records.value)
+        scheduleRecordsPersist()
         if (target != null) {
             removeDedupKeyFromCache(target.dedupKey)
             removeDedupKeyFromCache(Dedup.key(target.source, target.type, target.amountCents, target.merchant, target.timeMillis, null, true))
@@ -717,16 +671,21 @@ class LocalStore private constructor(context: Context) {
     private fun collectOverrideFileName(raw: String?): String? =
         (parseIconOverride(raw) as? IconOverrideRef.LocalFile)?.fileName
 
-    fun clearRecords(clearDedupCache: Boolean) = synchronized(lock) {
-        _records.value = emptyList()
-        prefs.edit { putString("records", "[]") }
-        if (clearDedupCache) {
-            dedupTracker.clear()
-            orderNoTracker.clear()
-            prefs.edit { putString("dedup_keys", "") }
-            prefs.edit { putString("order_nos_dedup", "") }
+    fun clearRecords(clearDedupCache: Boolean) {
+        synchronized(lock) {
+            _records.value = emptyList()
+            scheduleRecordsPersist()
+            if (clearDedupCache) {
+                dedupTracker.clear()
+                orderNoTracker.clear()
+                recordsWriter.executeIo {
+                    prefs.edit { putString("dedup_keys", "") }
+                    prefs.edit { putString("order_nos_dedup", "") }
+                }
+            }
+            onLocalRecordsRemoved?.invoke()
         }
-        onLocalRecordsRemoved?.invoke()
+        flushRecordsBlocking()
     }
 
     companion object {

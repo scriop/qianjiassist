@@ -82,6 +82,80 @@ private data class LoadedIcon(
     val isMonochromeSilhouette: Boolean,
 )
 
+private val resolvedIconRequestCache = LruCache<List<Any?>, LoadedIcon>(256)
+
+private fun buildIconSources(
+    context: android.content.Context,
+    iconFileName: String?,
+    effectiveOverride: String?,
+    categoryItem: CategoryItem?,
+    accountItem: AccountItem?,
+): List<IconSource> = buildList {
+    val overrideSource: IconSource? = when (val ref = parseIconOverride(effectiveOverride)) {
+        is IconOverrideRef.Asset -> IconSource.BundledAsset(ref.imageFile)
+        is IconOverrideRef.LocalFile -> IconSource.SyncedFile(File(context.filesDir, "icons/${ref.fileName}"))
+        null -> null
+    }
+    val syncedFile: IconSource? = if (!iconFileName.isNullOrBlank()) {
+        val safeName = File(iconFileName).name
+        if (safeName.isNotBlank() && safeName != "." && safeName != "..") {
+            IconSource.SyncedFile(File(context.filesDir, "icons/$safeName"))
+        } else null
+    } else null
+    val builtIn = when {
+        categoryItem != null -> IconLibraryMatcher.categoryIconCandidates(categoryItem, AssetIconIndex.categories(context))
+        accountItem != null -> listOfNotNull(
+            IconLibraryMatcher.accountIcon(
+                accountItem,
+                AssetIconIndex.accounts(context),
+                AssetIconIndex.banks(context),
+            )
+        )
+        else -> emptyList()
+    }
+    if (overrideSource != null) {
+        add(overrideSource)
+        if (syncedFile != null && syncedFile != overrideSource) add(syncedFile)
+        for (file in builtIn) if (file.isNotBlank()) add(IconSource.BundledAsset(file))
+    } else if (categoryItem != null) {
+        for (file in builtIn) if (file.isNotBlank()) add(IconSource.BundledAsset(file))
+        if (syncedFile != null) add(syncedFile)
+    } else {
+        if (syncedFile != null) add(syncedFile)
+        for (file in builtIn) if (file.isNotBlank()) add(IconSource.BundledAsset(file))
+    }
+}
+
+internal fun prewarmCategoryIconsCache(context: android.content.Context, categories: List<CategoryItem>) {
+    val appCtx = context.applicationContext
+    AssetIconIndex.categories(appCtx)
+    AssetIconIndex.accounts(appCtx)
+    val candidatesToWarm = categories.asSequence()
+        .filter { it.iconOverride.isNullOrBlank() }
+        .distinctBy { it.key }
+        .take(32)
+        .toList()
+    for (cat in candidatesToWarm) {
+        val reqKey = listOf<Any?>(
+            cat.iconFileName, cat.iconKey, "", cat.iconOverride,
+            cat.key, cat.name, cat.parentName, cat.type,
+            null, null, null, cat.iconOverride, null,
+        )
+        if (resolvedIconRequestCache.get(reqKey) != null) continue
+        val sources = buildIconSources(appCtx, cat.iconFileName, cat.iconOverride, cat, null)
+        var found: LoadedIcon? = null
+        for (s in sources) {
+            if (s !is IconSource.BundledAsset) continue
+            val r = decodeCandidateOnIo(appCtx, s)
+            if (r != null) {
+                found = r.second
+                break
+            }
+        }
+        if (found != null) resolvedIconRequestCache.put(reqKey, found)
+    }
+}
+
 private object IconBitmapMemoryCache {
     private val cache = LruCache<String, LoadedIcon>(320)
 
@@ -202,50 +276,11 @@ fun ItemIcon(
         accountItem?.name, accountItem?.typeLabel, accountItem?.iconKey, categoryItem?.iconOverride, accountItem?.iconOverride,
     )
 
-    val loaded by produceState<LoadedIcon?>(initialValue = null, key1 = requestKey) {
-        value = null
+    val initialCached = resolvedIconRequestCache.get(requestKey)
+    val loaded by produceState<LoadedIcon?>(initialValue = initialCached, key1 = requestKey) {
+        if (resolvedIconRequestCache.get(requestKey) == null) value = null
         val sources = withContext(Dispatchers.IO) {
-            buildList<IconSource> {
-                val overrideSource: IconSource? = when (val ref = parseIconOverride(effectiveOverride)) {
-                    is IconOverrideRef.Asset -> IconSource.BundledAsset(ref.imageFile)
-                    is IconOverrideRef.LocalFile -> IconSource.SyncedFile(File(context.filesDir, "icons/${ref.fileName}"))
-                    null -> null
-                }
-                val syncedFile: IconSource? = if (!iconFileName.isNullOrBlank()) {
-                    val safeName = File(iconFileName).name
-                    if (safeName.isNotBlank() && safeName != "." && safeName != "..") {
-                        IconSource.SyncedFile(File(context.filesDir, "icons/$safeName"))
-                    } else null
-                } else null
-                val builtIn = when {
-                    categoryItem != null -> IconLibraryMatcher.categoryIconCandidates(categoryItem, AssetIconIndex.categories(context))
-                    accountItem != null -> listOfNotNull(
-                        IconLibraryMatcher.accountIcon(
-                            accountItem,
-                            AssetIconIndex.accounts(context),
-                            AssetIconIndex.banks(context),
-                        )
-                    )
-                    else -> emptyList()
-                }
-                if (overrideSource != null) {
-                    add(overrideSource)
-                    if (syncedFile != null && syncedFile != overrideSource) add(syncedFile)
-                    for (file in builtIn) {
-                        if (file.isNotBlank()) add(IconSource.BundledAsset(file))
-                    }
-                } else if (categoryItem != null) {
-                    for (file in builtIn) {
-                        if (file.isNotBlank()) add(IconSource.BundledAsset(file))
-                    }
-                    if (syncedFile != null) add(syncedFile)
-                } else {
-                    if (syncedFile != null) add(syncedFile)
-                    for (file in builtIn) {
-                        if (file.isNotBlank()) add(IconSource.BundledAsset(file))
-                    }
-                }
-            }
+            buildIconSources(context, iconFileName, effectiveOverride, categoryItem, accountItem)
         }
 
         val hasSyncedFile = sources.any { it is IconSource.SyncedFile }
@@ -265,6 +300,7 @@ fun ItemIcon(
             if (found != null || !hasSyncedFile || attempt >= 10) break
             delay(1500)
         }
+        if (found != null) resolvedIconRequestCache.put(requestKey.toList(), found)
         value = found
     }
 

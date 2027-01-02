@@ -1,0 +1,254 @@
+{
+  "sample": "vip_neg_unpaid",
+  "platform": "vip",
+  "width": 1440,
+  "height": 3200,
+  "orderNoMasked": "202702029906200",
+  "nodes": [
+    {
+      "text": "4",
+      "left": 822,
+      "top": 53,
+      "right": 1350,
+      "bottom": 115
+    },
+    {
+      "text": "19:45 @",
+      "left": 99,
+      "top": 65,
+      "right": 318,
+      "bottom": 112
+    },
+    {
+      "text": "V",
+      "left": 1176,
+      "top": 196,
+      "right": 1256,
+      "bottom": 259
+    },
+    {
+      "text": "待付款：￥170.00",
+      "left": 482,
+      "top": 228,
+      "right": 964,
+      "bottom": 287
+    },
+    {
+      "text": "分享",
+      "left": 1173,
+      "top": 278,
+      "right": 1253,
+      "bottom": 321
+    },
+    {
+      "text": "剩 29分52秒 自动取消订单",
+      "left": 443,
+      "top": 328,
+      "right": 996,
+      "bottom": 371
+    },
+    {
+      "text": "品丨官方自营·中国人保承保",
+      "left": 369,
+      "top": 778,
+      "right": 964,
+      "bottom": 818
+    },
+    {
+      "text": "100%正品",
+      "left": 86,
+      "top": 781,
+      "right": 382,
+      "bottom": 815
+    },
+    {
+      "text": "自营一太平鸟官方特卖旗舰店",
+      "left": 257,
+      "top": 921,
+      "right": 970,
+      "bottom": 965
+    },
+    {
+      "text": "新货上架>",
+      "left": 1108,
+      "top": 921,
+      "right": 1353,
+      "bottom": 968
+    },
+    {
+      "text": "PE太平鸟D",
+      "left": 99,
+      "top": 953,
+      "right": 196,
+      "bottom": 990
+    },
+    {
+      "text": "上新76+丨回头客22万+丨好评93万+",
+      "left": 247,
+      "top": 1000,
+      "right": 938,
+      "bottom": 1040
+    },
+    {
+      "text": "太平鸟男装春秋款绞花图..：优惠后￥170",
+      "left": 427,
+      "top": 1156,
+      "right": 1366,
+      "bottom": 1200
+    },
+    {
+      "text": "￥179",
+      "left": 1279,
+      "top": 1218,
+      "right": 1369,
+      "bottom": 1256
+    },
+    {
+      "text": "浅灰1；L",
+      "left": 421,
+      "top": 1234,
+      "right": 613,
+      "bottom": 1278
+    },
+    {
+      "text": "X1",
+      "left": 1305,
+      "top": 1275,
+      "right": 1369,
+      "bottom": 1312
+    },
+    {
+      "text": "[安心购][7天无理由退换]",
+      "left": 437,
+      "top": 1362,
+      "right": 848,
+      "bottom": 1396
+    },
+    {
+      "text": "商品总金额",
+      "left": 77,
+      "top": 1525,
+      "right": 331,
+      "bottom": 1568
+    },
+    {
+      "text": "¥179",
+      "left": 1253,
+      "top": 1525,
+      "right": 1372,
+      "bottom": 1571
+    },
+    {
+      "text": "运费",
+      "left": 73,
+      "top": 1634,
+      "right": 186,
+      "bottom": 1687
+    },
+    {
+      "text": "超级VIP免邮",
+      "left": 1006,
+      "top": 1637,
+      "right": 1369,
+      "bottom": 1684
+    },
+    {
+      "text": "6夫鄉",
+      "left": 1250,
+      "top": 1750,
+      "right": 1372,
+      "bottom": 1803
+    },
+    {
+      "text": "超V9.5折",
+      "left": 73,
+      "top": 1753,
+      "right": 289,
+      "bottom": 1800
+    },
+    {
+      "text": "应付",
+      "left": 73,
+      "top": 1868,
+      "right": 183,
+      "bottom": 1921
+    },
+    {
+      "text": "（共减￥9）¥170",
+      "left": 1028,
+      "top": 1875,
+      "right": 1366,
+      "bottom": 1918
+    },
+    {
+      "text": "订单编号",
+      "left": 77,
+      "top": 2003,
+      "right": 552,
+      "bottom": 2046
+    },
+    {
+      "text": "202702029906200",
+      "left": 842,
+      "top": 2003,
+      "right": 1366,
+      "bottom": 2046
+    },
+    {
+      "text": "超级VIP|超级VIP本单已为你节省￥9.00",
+      "left": 64,
+      "top": 2134,
+      "right": 938,
+      "bottom": 2178
+    },
+    {
+      "text": ">",
+      "left": 1333,
+      "top": 2146,
+      "right": 1369,
+      "bottom": 2171
+    },
+    {
+      "text": "V",
+      "left": 48,
+      "top": 2950,
+      "right": 118,
+      "bottom": 2996
+    },
+    {
+      "text": ":：",
+      "left": 186,
+      "top": 2953,
+      "right": 270,
+      "bottom": 2990
+    },
+    {
+      "text": "取消订单",
+      "left": 478,
+      "top": 2978,
+      "right": 700,
+      "bottom": 3031
+    },
+    {
+      "text": "找朋友付",
+      "left": 777,
+      "top": 2981,
+      "right": 1002,
+      "bottom": 3031
+    },
+    {
+      "text": "付款29：53",
+      "left": 1092,
+      "top": 2981,
+      "right": 1359,
+      "bottom": 3031
+    },
+    {
+      "text": "客服更多",
+      "left": 38,
+      "top": 3018,
+      "right": 270,
+      "bottom": 3059
+    }
+  ]
+}

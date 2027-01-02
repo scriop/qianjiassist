@@ -41,6 +41,7 @@ import com.qianjiassistant.app.core.rules.buildPresetRuleGroupsTemplate
 import com.qianjiassistant.app.core.rules.formatPackageJson
 import com.qianjiassistant.app.core.rules.formatParsedGroups
 import com.qianjiassistant.app.core.rules.formatSingleGroupJson
+import com.qianjiassistant.app.core.rules.extractSingleGroupNameForEditor
 import com.qianjiassistant.app.core.rules.isRuleEditorDirty
 import com.qianjiassistant.app.core.rules.parseAndValidateRuleJson
 import com.qianjiassistant.app.data.LocalStore
@@ -154,12 +155,30 @@ fun RuleJsonEditorPage(
     var showAiOverwriteDialog by remember { mutableStateOf(false) }
     var pendingAiPayload by remember { mutableStateOf<String?>(null) }
 
+    val initialGroupName = remember(groupId, mode) {
+        when {
+            mode == "edit" -> targetGroup?.name.orEmpty()
+            mode == "create" -> extractSingleGroupNameForEditor(externalDraft) ?: "新建规则组"
+            else -> ""
+        }
+    }
+    var groupName by remember(groupId, mode) { mutableStateOf(initialGroupName) }
+    val groupNameFieldState = rememberRuleTextStateSync(groupName) { groupName = it; actionError = null }
+
+    fun applyTextToEditor(txt: String) {
+        textState.setTextAndPlaceCursorAtEnd(txt)
+        if (mode != "import") {
+            val n = extractSingleGroupNameForEditor(txt)
+            if (n != null) groupName = n
+        }
+    }
+
     val importFileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             scope.launch {
                 try {
                     val text = readRuleJsonFromUri(context, uri)
-                    textState.setTextAndPlaceCursorAtEnd(text)
+                    applyTextToEditor(text)
                     store.emitMessage("已读取文件内容，请校验后保存")
                 } catch (e: RuleJsonFileTooLargeException) {
                     store.emitMessage("文件过大，请选择不超过 2MB 的 JSON 文件")
@@ -210,7 +229,7 @@ fun RuleJsonEditorPage(
     }
 
     fun applyAiPayload(payload: String) {
-        textState.setTextAndPlaceCursorAtEnd(payload)
+        applyTextToEditor(payload)
         actionError = null
         showAiOverwriteDialog = false
         showAiRuleSheet = false
@@ -246,19 +265,32 @@ fun RuleJsonEditorPage(
                 busyAction = false
                 return@launch
             }
+            val finalGroupName = groupName.trim()
+            if (mode != "import" && res.groups.size == 1) {
+                if (finalGroupName.isEmpty()) {
+                    actionError = "请填写规则组名称"
+                    busyAction = false
+                    return@launch
+                }
+                if (finalGroupName.length > 30) {
+                    actionError = "规则组名称请控制在 30 个字以内"
+                    busyAction = false
+                    return@launch
+                }
+            }
             when (mode) {
                 "edit" -> {
                     if (res.groups.size != 1) {
                         actionError = "编辑本组模式请保持单组 JSON（含 rules），不要写成整包 groups"
                     } else {
                         val p = res.groups.first()
-                        val duplicateName = store.ruleGroups.value.any { it.id != groupId && it.name.trim() == p.name.trim() }
+                        val duplicateName = store.ruleGroups.value.any { it.id != groupId && it.name.trim() == finalGroupName }
                         if (duplicateName) {
-                            actionError = "已存在同名规则组「${p.name}」，请更换组名"
+                            actionError = "已存在同名规则组「$finalGroupName」，请更换组名"
                         } else {
                             val items = p.rules.map { pr -> toRuleItem(pr, store.ruleGroups.value) }
                             val groupEnabled = if (p.groupEnabledExplicit) p.enabled else targetGroup?.enabled ?: p.enabled
-                            val ok = store.saveEditedRuleGroup(groupId, p.name, groupEnabled, items)
+                            val ok = store.saveEditedRuleGroup(groupId, finalGroupName, groupEnabled, items)
                             if (ok) {
                                 store.emitMessage("规则组已保存")
                                 markPersistedAndExit()
@@ -269,10 +301,10 @@ fun RuleJsonEditorPage(
                 "create" -> {
                     if (res.groups.size == 1) {
                         val p = res.groups.first()
-                        if (store.ruleGroups.value.any { it.name.trim() == p.name.trim() }) {
-                            actionError = "已存在同名规则组「${p.name}」，请更换组名"
+                        if (store.ruleGroups.value.any { it.name.trim() == finalGroupName }) {
+                            actionError = "已存在同名规则组「$finalGroupName」，请更换组名"
                         } else {
-                            val ok = store.saveEditedRuleGroup(null, p.name, p.enabled, p.rules.map { toRuleItem(it, emptyList()) })
+                            val ok = store.saveEditedRuleGroup(null, finalGroupName, p.enabled, p.rules.map { toRuleItem(it, emptyList()) })
                             if (ok) {
                                 store.emitMessage("已新建规则组")
                                 markPersistedAndExit()
@@ -357,6 +389,20 @@ fun RuleJsonEditorPage(
                 .padding(top = paddingValues.calculateTopPadding(), bottom = paddingValues.calculateBottomPadding())
                 .padding(horizontal = 12.dp),
         ) {
+            if (mode == "create" || mode == "edit") {
+                Card(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                    insideMargin = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                ) {
+                    TextField(
+                        state = groupNameFieldState,
+                        label = "规则组名称",
+                        useLabelAsPlaceholder = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
             Card(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
                 insideMargin = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
@@ -396,7 +442,7 @@ fun RuleJsonEditorPage(
                             val res = withContext(Dispatchers.Default) { parseAndValidateRuleJson(textState.text.toString(), categories, store.ruleGroups.value) }
                             validation = res
                             if (res.isValid) {
-                                textState.setTextAndPlaceCursorAtEnd(formatParsedGroups(res.groups, single = !res.isPackage && res.groups.size == 1))
+                                applyTextToEditor(formatParsedGroups(res.groups, single = !res.isPackage && res.groups.size == 1))
                                 actionError = null
                             } else {
                                 actionError = "格式化失败：" + (res.errors.firstOrNull()?.let { "${it.path}: ${it.message}" } ?: "JSON 不合法")
@@ -566,7 +612,7 @@ fun RuleJsonEditorPage(
                         val txt = pendingExampleText
                         pendingExampleText = null
                         showExampleDialog = false
-                        if (txt != null) textState.setTextAndPlaceCursorAtEnd(txt)
+                        if (txt != null) applyTextToEditor(txt)
                     },
                     modifier = Modifier.weight(1f),
                     role = GlassDialogButtonRole.Destructive,
@@ -586,7 +632,7 @@ fun RuleJsonEditorPage(
                         } else {
                             formatSingleGroupJson(RuleGroup("", "咖啡与茶饮", true, listOf(RuleItem("", "瑞幸咖啡", categoryName = "餐饮", subCategoryName = "饮料"), RuleItem("", "星巴克", categoryName = "餐饮", subCategoryName = "饮料"))))
                         }
-                        if (hasChanges) pendingExampleText = sample else { showExampleDialog = false; textState.setTextAndPlaceCursorAtEnd(sample) }
+                        if (hasChanges) pendingExampleText = sample else { showExampleDialog = false; applyTextToEditor(sample) }
                     },
                     modifier = Modifier.fillMaxWidth(),
                     role = GlassDialogButtonRole.Primary,
@@ -594,7 +640,7 @@ fun RuleJsonEditorPage(
                 GlassDialogButton(
                     onClick = {
                         val template = formatPackageJson(buildPresetRuleGroupsTemplate(categories))
-                        if (hasChanges) pendingExampleText = template else { showExampleDialog = false; textState.setTextAndPlaceCursorAtEnd(template) }
+                        if (hasChanges) pendingExampleText = template else { showExampleDialog = false; applyTextToEditor(template) }
                     },
                     modifier = Modifier.fillMaxWidth(),
                     role = GlassDialogButtonRole.Normal,

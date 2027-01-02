@@ -14,7 +14,7 @@
   - `ocr/PaddleOcrEngine.kt`：基于 ONNX Runtime Android `1.22.0` 的本机 CPU 推理引擎（打包 PP-OCRv4 det/rec + cls 轻量模型与 6623 字字典，全部内置在 `assets/ocr/`）。
   - `data/`：`LocalStore`（SharedPreferences + JSON 本地持久化与 StateFlow）、`QianjiLauncher`（`Uri.Builder` 构造 `qianji://publicapi/addbill` 并通过 `ACTION_VIEW` 调用，3 秒串行限频）。
   - `service/`：
-    - `QianjiAccessibilityService`：无障碍识别（`canTakeScreenshot=true`，正式配置仅放行微信/支付宝/钱迹）与事件入口。
+    - `QianjiAccessibilityService`：无障碍识别（`canTakeScreenshot=true`，配置放行微信、支付宝、钱迹及拼多多、京东、淘宝、唯品会包名）与事件入口。
     - `OcrCapture` / `OcrCoordinator`：无障碍截屏（硬件缓冲转软件位图并立即回收原图）、ROI 裁剪、黑屏/空白检测、离线 OCR 调度、防重复、低置信/冲突强制确认与回退提示。
     - `OcrOverlays`：微信左边缘可拖动「截图/手动」小按钮条与底部「当前页面暂不支持自动识别」回退卡（「截图识别」「手动记账」）。
     - `AutoSyncController` / `AutoSyncStopOverlay`：自动遍历执行器（`ACTION_CLICK` / `ACTION_SCROLL_FORWARD` 优先，失败才手势；动作与截图前移除助手浮窗防遮挡；仅裁剪保存小图标并立即释放完整位图）、可竖拖可最小化的「停止同步」浮窗。
@@ -58,7 +58,7 @@ JAVA_HOME="C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot" ./gradlew assembl
 
 ## 首版实现边界
 
-- 正式支持：**微信支付成功页/交易详情页、支付宝支付成功页/已完成账单详情页的支出账单**识别（账单列表静默不建单，点击行候选与详情联合校验）；微信 8.0.81 节点被清空场景由离线截图 OCR 备用链路识别交易详情。
+- 正式支持：**微信支付成功页/交易详情页、支付宝支付成功页/已完成账单详情页**识别（账单列表静默不建单，点击行候选与详情联合校验）；微信读不到节点文字的页面由离线截图 OCR 兜底；另提供拼多多、京东、淘宝、唯品会已购订单详情识别（默认关闭，可在监听来源手动开启，支持部分退款净额与 7 天忽略去重）。
 - 收入、转账、红包、信用卡还款、退款等场景：未做虚构适配；确认面板支持手动切换类型（转账强制双账户），解析器接口 `PaymentParser` 预留独立扩展点。
 - 钱迹直接写入与分类选择：默认「在钱迹内选择分类」关闭（`useQianjiCategoryPicker=false`），通过 `qianji://publicapi/addbill` 由钱迹直接生成账单（底部提示「自动记账成功！」，不进记账页界面错乱）；用户在设置页开启该开关后，未命中明确分类规则时才附带 `catechoose=1` 打开钱迹原生分类面板。钱迹无结果回调：本地状态只记「已提交」，最终记账结果以钱迹提示和账单列表为准（URL 默认 `showresult=1` 便于核对）。钱迹限制 3 秒内只能提交一次，提交统一走 3 秒串行队列。
 - 分类提交策略：`catename`（二级 `一级/::/二级`）与 `catechoose=1` 互斥不同时发送；分类与账户名称必须与钱迹完全一致（支付方式已自动按尾号/银行名归一到同步的钱迹账户名），否则钱迹归入「其它」或报账户参数错误。确认面板账户（带同步 Logo）/账本/时间胶囊用胶囊 `Button` + Miuix `OverlayDropdownPopup`（默认下拉弹出/退出动画）与 `OverlayDialog` + `NumberPicker` 滚轮组件选择时间，类型切换用胶囊样式 `TabRowWithContour`，分类区为 `GlassCard` 内一级五列行内插入二级网格（中部唯一滚动 owner），底部仅「忽略」「保存」等宽按钮。

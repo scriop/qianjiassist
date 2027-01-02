@@ -46,6 +46,16 @@ data class RuleJsonValidation(
 
 fun exceedsRuleTotalLimit(totalRules: Int): Boolean = totalRules > MAX_RULES_TOTAL_IMPORT
 
+fun extractSingleGroupNameForEditor(rawJson: String): String? {
+    val t = rawJson.trim()
+    if (!t.startsWith("{")) return null
+    return try {
+        val obj = JSONObject(t)
+        if (obj.has("groups")) null
+        else obj.optString("name").trim().takeIf { it.isNotEmpty() }
+    } catch (_: Exception) { null }
+}
+
 private fun joinPath(base: String, field: String): String = if (base.isEmpty()) field else "$base.$field"
 
 fun parseAndValidateRuleJson(

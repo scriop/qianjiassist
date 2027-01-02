@@ -1,0 +1,303 @@
+{
+  "sample": "jd_aftersale_done",
+  "platform": "jd",
+  "width": 1440,
+  "height": 3200,
+  "orderNoMasked": "202702029906500",
+  "nodes": [
+    {
+      "text": "203",
+      "left": 80,
+      "top": 34,
+      "right": 286,
+      "bottom": 121
+    },
+    {
+      "text": "5% 11 6",
+      "left": 813,
+      "top": 43,
+      "right": 1327,
+      "bottom": 118
+    },
+    {
+      "text": "完成",
+      "left": 588,
+      "top": 221,
+      "right": 861,
+      "bottom": 290
+    },
+    {
+      "text": "售后进度",
+      "left": 183,
+      "top": 425,
+      "right": 446,
+      "bottom": 487
+    },
+    {
+      "text": "服务已完成，感谢您对京东的支持",
+      "left": 183,
+      "top": 528,
+      "right": 1012,
+      "bottom": 575
+    },
+    {
+      "text": "自营无印良品京东自营生活馆",
+      "left": 64,
+      "top": 737,
+      "right": 819,
+      "bottom": 784
+    },
+    {
+      "text": "进店〉",
+      "left": 1202,
+      "top": 790,
+      "right": 1382,
+      "bottom": 840
+    },
+    {
+      "text": "回头客超11.8万",
+      "left": 73,
+      "top": 850,
+      "right": 382,
+      "bottom": 884
+    },
+    {
+      "text": "近90天1万好评",
+      "left": 360,
+      "top": 850,
+      "right": 713,
+      "bottom": 884
+    },
+    {
+      "text": "无",
+      "left": 67,
+      "top": 968,
+      "right": 144,
+      "bottom": 1034
+    },
+    {
+      "text": "①到手￥239.7",
+      "left": 1022,
+      "top": 968,
+      "right": 1385,
+      "bottom": 1018
+    },
+    {
+      "text": "无印良品牛奶绒四...",
+      "left": 411,
+      "top": 975,
+      "right": 906,
+      "bottom": 1021
+    },
+    {
+      "text": "￥282",
+      "left": 1243,
+      "top": 1050,
+      "right": 1388,
+      "bottom": 1100
+    },
+    {
+      "text": "数量×1，豆绿熊【双√",
+      "left": 414,
+      "top": 1068,
+      "right": 916,
+      "bottom": 1112
+    },
+    {
+      "text": "无理由退货政策·7天价保",
+      "left": 414,
+      "top": 1153,
+      "right": 973,
+      "bottom": 1196
+    },
+    {
+      "text": "239.7",
+      "left": 302,
+      "top": 1234,
+      "right": 353,
+      "bottom": 1256
+    },
+    {
+      "text": "送朋友",
+      "left": 501,
+      "top": 1353,
+      "right": 723,
+      "bottom": 1406
+    },
+    {
+      "text": "评价服务",
+      "left": 208,
+      "top": 1356,
+      "right": 408,
+      "bottom": 1403
+    },
+    {
+      "text": "加购物车",
+      "left": 816,
+      "top": 1356,
+      "right": 1018,
+      "bottom": 1403
+    },
+    {
+      "text": "Ai 使用说明",
+      "left": 1092,
+      "top": 1356,
+      "right": 1366,
+      "bottom": 1403
+    },
+    {
+      "text": "实付款",
+      "left": 54,
+      "top": 1503,
+      "right": 237,
+      "bottom": 1556
+    },
+    {
+      "text": "共减￥42.3合计￥239.7",
+      "left": 726,
+      "top": 1503,
+      "right": 1337,
+      "bottom": 1559
+    },
+    {
+      "text": "订单编号",
+      "left": 57,
+      "top": 1621,
+      "right": 289,
+      "bottom": 1671
+    },
+    {
+      "text": "202702029906500",
+      "left": 732,
+      "top": 1625,
+      "right": 1382,
+      "bottom": 1671
+    },
+    {
+      "text": "支付方式",
+      "left": 57,
+      "top": 1740,
+      "right": 292,
+      "bottom": 1790
+    },
+    {
+      "text": "银行卡支付〉",
+      "left": 1054,
+      "top": 1740,
+      "right": 1385,
+      "bottom": 1790
+    },
+    {
+      "text": "全部订单信息",
+      "left": 530,
+      "top": 1868,
+      "right": 912,
+      "bottom": 1915
+    },
+    {
+      "text": "快速解决问题",
+      "left": 64,
+      "top": 2096,
+      "right": 440,
+      "bottom": 2146
+    },
+    {
+      "text": "质量问题如何...",
+      "left": 96,
+      "top": 2259,
+      "right": 459,
+      "bottom": 2306
+    },
+    {
+      "text": "商品少配件....",
+      "left": 597,
+      "top": 2259,
+      "right": 932,
+      "bottom": 2309
+    },
+    {
+      "text": "商品降价怎么",
+      "left": 1070,
+      "top": 2259,
+      "right": 1391,
+      "bottom": 2309
+    },
+    {
+      "text": "店铺客服",
+      "left": 247,
+      "top": 2418,
+      "right": 478,
+      "bottom": 2468
+    },
+    {
+      "text": "PLUS专属客服",
+      "left": 941,
+      "top": 2418,
+      "right": 1317,
+      "bottom": 2465
+    },
+    {
+      "text": "商品/活动/售后",
+      "left": 241,
+      "top": 2496,
+      "right": 572,
+      "bottom": 2543
+    },
+    {
+      "text": "物流/平台",
+      "left": 938,
+      "top": 2496,
+      "right": 1160,
+      "bottom": 2546
+    },
+    {
+      "text": "安心保障",
+      "left": 54,
+      "top": 2696,
+      "right": 321,
+      "bottom": 2756
+    },
+    {
+      "text": "查看全部〉",
+      "left": 1125,
+      "top": 2700,
+      "right": 1378,
+      "bottom": 2750
+    },
+    {
+      "text": "价格保障",
+      "left": 160,
+      "top": 2828,
+      "right": 398,
+      "bottom": 2878
+    },
+    {
+      "text": "更多",
+      "left": 41,
+      "top": 2943,
+      "right": 163,
+      "bottom": 2996
+    },
+    {
+      "text": "查看物流",
+      "left": 456,
+      "top": 2953,
+      "right": 684,
+      "bottom": 3006
+    },
+    {
+      "text": "评价服务",
+      "left": 797,
+      "top": 2953,
+      "right": 1018,
+      "bottom": 3006
+    },
+    {
+      "text": "再次购买",
+      "left": 1137,
+      "top": 2956,
+      "right": 1362,
+      "bottom": 3006
+    }
+  ]
+}

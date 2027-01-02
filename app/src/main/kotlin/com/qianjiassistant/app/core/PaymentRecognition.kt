@@ -28,6 +28,7 @@ sealed class PageRecognition {
         val pageType: PaymentPageType = PaymentPageType.BILL_DETAIL,
     ) : PageRecognition()
     data object NonBill : PageRecognition()
+    data class SilentSkip(val reason: String) : PageRecognition()
 }
 
 object PaymentFields {
@@ -63,6 +64,16 @@ object PaymentFields {
     )).toSet()
 
     fun label(n: NodeSnapshot): String = n.text.trim().ifEmpty { n.desc.trim() }
+
+    fun hasStatusAndTimeLabels(texts: List<String>): Boolean {
+        val hasStatus = texts.any { t ->
+            val s = t.trim()
+            s == "当前状态" || s == "交易状态" || s.startsWith("当前状态：") || s.startsWith("当前状态:") ||
+                s.startsWith("交易状态：") || s.startsWith("交易状态:")
+        }
+        val hasTime = TIME_LABELS.any { tl -> texts.any { it.trim() == tl || it.trim().startsWith("$tl：") || it.trim().startsWith("$tl:") } }
+        return hasStatus && hasTime
+    }
 
     fun isOrderPlaceholder(value: String): Boolean {
         val v = value.trim()
@@ -141,7 +152,8 @@ object PaymentFields {
 
     fun isAmountLike(text: String): Boolean {
         val t = text.replace("¥", "").replace("￥", "").replace(" ", "").trim()
-        return Regex("""^[+\-−]?\d[\d,]*(\.\d{1,2})?$""").matches(t)
+        // 限制整数位不超过 8 位或规范千分位，避免 20~32 位纯数字订单号被误计为金额 token。
+        return Regex("""^[+\-−]?(?:\d{1,8}|\d{1,3}(?:,\d{3}){1,3})(?:\.\d{1,2})?$""").matches(t)
     }
 
     fun centsFromSignedAmount(text: String): Long? {
@@ -168,7 +180,12 @@ object PaymentFields {
             isAmountLike(clean) && Money.isValidBillAmountCents(centsFromSignedAmount(clean) ?: 0)
         }
         val aboveFields = standalone.filter { (n, _) -> n.top > 0 && n.top < firstTimeTop - 10 && n.bottom - n.top >= 20 }
-        val pool = if (aboveFields.isNotEmpty()) aboveFields else standalone
+        val basePool = if (aboveFields.isNotEmpty()) aboveFields else standalone
+        val explicitMoney = basePool.filter { (_, t) ->
+            val s = t.trim()
+            s.contains('¥') || s.contains('￥') || s.contains('-') || s.contains('−') || s.contains('.') || s.endsWith("元")
+        }
+        val pool = if (explicitMoney.isNotEmpty()) explicitMoney else basePool
         val best = pool.sortedBy { (n, _) -> if (n.bottom > n.top) n.top else Int.MAX_VALUE }.firstOrNull() ?: return null
         val cents = centsFromSignedAmount(best.second) ?: return null
         val isNegative = best.second.contains('-') || best.second.contains('−')
@@ -198,8 +215,12 @@ object PaymentPageClassifier {
         val textSet = labels.toSet()
         val viewIds = nodes.map { it.viewId }.filter { it.isNotEmpty() }.toSet()
 
-        val hasListMarker = textSet.any { t -> PaymentFields.LIST_MARKERS.any { m -> t == m || t.startsWith(m) } } ||
-            viewIds.any { v -> PaymentFields.LIST_VIEW_IDS.any { m -> v.endsWith(m) } } ||
+        val strongDetailEvidence = PaymentFields.hasStatusAndTimeLabels(labels)
+        val hasListMarker = textSet.any { t ->
+            PaymentFields.LIST_MARKERS.any { m ->
+                (m != "全部账单" || !strongDetailEvidence) && (t == m || t.startsWith(m))
+            }
+        } || (!strongDetailEvidence && viewIds.any { v -> PaymentFields.LIST_VIEW_IDS.any { m -> v.endsWith(m) } }) ||
             labels.contains("筛选") && labels.any { it.startsWith("2026年") || it.contains("年度总结") }
 
         val amountTokens = countIndependentAmountTokens(labels)
@@ -208,7 +229,7 @@ object PaymentPageClassifier {
                 (n.viewId.matches(Regex("""^\d{20,32}$""")))
         }
 
-        if (hasListMarker || amountTokens >= 3 || buttonRowsWithAmount >= 2) return PaymentPageType.BILL_LIST
+        if ((hasListMarker && !strongDetailEvidence) || amountTokens >= 3 || buttonRowsWithAmount >= 2) return PaymentPageType.BILL_LIST
 
         val hasDetailTitle = textSet.any { t -> PaymentFields.DETAIL_TITLES.any { d -> t == d } }
         val hasTimeLabel = PaymentFields.TIME_LABELS.any { tl -> labels.any { it == tl || it.startsWith("$tl：") || it.startsWith("$tl:") } }
@@ -280,6 +301,7 @@ object PaymentRecognitionEngine {
     private val incomeOnlyStatuses = setOf("收款成功")
 
     private val successLabelWords = setOf(
+        "全部账单", "商品", "当前状态", "交易状态",
         "支付成功", "付款成功", "微信支付", "支付宝", "返回", "完成", "详情", "账单详情", "商家详情",
         "金额", "支付金额", "付款金额", "支付方式", "付款方式", "扣款方式", "商户", "商户全称", "商户名称",
         "收款方", "商品说明", "订单号", "商户单号", "交易单号", "交易号", "支付时间", "交易时间", "付款时间",
@@ -398,7 +420,7 @@ object PaymentRecognitionEngine {
             ?: validCandidate?.orderNo?.let { PaymentFields.sanitizeOrderNo(it) }
 
         val payMethod = PaymentFields.findFieldValue(nodes, listOf("付款方式", "支付方式", "扣款方式"))
-        val remark = PaymentFields.findFieldValue(nodes, listOf("商品说明", "商品名称"))?.trim().takeUnless { it.isNullOrBlank() } ?: merchant.trim()
+        val remark = PaymentFields.findFieldValue(nodes, listOf("商品说明", "商品名称", "商品详情", "商品"))?.trim().takeUnless { it.isNullOrBlank() } ?: merchant.trim()
         val pkg = if (source == "支付宝") "com.eg.android.AlipayGphone" else "com.tencent.mm"
         val payment = ParsedPayment(
             source = source,
@@ -487,7 +509,7 @@ object PaymentRecognitionEngine {
         }
 
         val payMethod = ParserSupport.findAfterLabel(nodes, listOf("支付方式", "付款方式", "扣款方式"))
-        val remark = ParserSupport.findAfterLabel(nodes, listOf("商品说明", "商品名称"))?.trim().takeUnless { it.isNullOrBlank() } ?: merchant.trim()
+        val remark = ParserSupport.findAfterLabel(nodes, listOf("商品说明", "商品名称", "商品详情", "商品"))?.trim().takeUnless { it.isNullOrBlank() } ?: merchant.trim()
         val orderNo = PaymentFields.extractOrderNo(nodes)
         val timeRaw = PaymentFields.findFieldValue(nodes, listOf("支付时间", "付款时间", "交易时间", "创建时间"))
         val parsedTime = timeRaw?.let { PaymentFields.parseRealTransactionTime(it, nowMs) }

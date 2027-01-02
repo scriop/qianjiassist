@@ -158,8 +158,36 @@ internal fun SettingsDetailScaffold(
 fun QianjiConfigDetailPage(
     store: LocalStore,
     settings: AppSettings,
+    categoriesCount: Int,
+    accountsCount: Int,
+    onOpenSyncWizard: () -> Unit,
     onBack: () -> Unit,
+    syncState: AutoSyncUiState? = null,
+    onOpenSyncPreview: () -> Unit = {},
 ) {
+    val previewState = syncState?.takeIf { it.isPreview }
+    val pendingSummary = if (previewState != null) {
+        remember(previewState, categoriesCount, accountsCount) {
+            val model = SyncReviewLogic.build(
+                existingCategories = store.categories.value,
+                existingAccounts = store.accounts.value,
+                existingBooks = store.books.value,
+                stagedCategories = previewState.stagedCategories,
+                stagedAccounts = previewState.stagedAccounts,
+                stagedBooks = previewState.stagedBooks,
+                partial = previewState.partial,
+                partialFailureDetails = previewState.partialFailureDetails,
+                statusMessage = previewState.statusMessage,
+            )
+            val base = "分类与账户新增 ${model.addedCount}、更新 ${model.changedCount}、未返回保留 ${model.missingKeptCount}"
+            when {
+                previewState.partial && model.orphanCategories.isNotEmpty() -> "$base · 部分结果且含未匹配父级项"
+                previewState.partial -> "$base · 部分结果，需确认后应用"
+                model.orphanCategories.isNotEmpty() -> "$base · 含未匹配父级项，需确认后应用"
+                else -> base
+            }
+        }
+    } else null
     val books by store.books.collectAsState()
     val accounts by store.accounts.collectAsState()
 
@@ -184,6 +212,42 @@ fun QianjiConfigDetailPage(
     val accSelected = settings.defaultAccount.let { cur -> accOptions.indexOf(cur).let { if (it >= 0) it else 0 } }
 
     SettingsDetailScaffold(title = "钱迹记账配置", onBack = onBack) {
+        if (pendingSummary != null) {
+            item(key = "qd_pending_preview") {
+                Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 12.dp)) {
+                    ArrowPreference(
+                        title = "有一次待核对的同步结果",
+                        summary = pendingSummary,
+                        onClick = onOpenSyncPreview,
+                    )
+                }
+            }
+        }
+        item(key = "qd_title") { SmallTitle(text = "同步钱迹数据") }
+        item(key = "qd_card") {
+            Card(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 12.dp),
+                insideMargin = PaddingValues(0.dp),
+            ) {
+                Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(
+                        onClick = onOpenSyncWizard,
+                        modifier = Modifier.fillMaxWidth(),
+                        minHeight = 50.dp,
+                        cornerRadius = 16.dp,
+                        colors = ButtonDefaults.buttonColorsPrimary(),
+                    ) {
+                        Text("同步钱迹分类和账户", style = MiuixTheme.textStyles.button)
+                    }
+                    Text(text = "本地分类 $categoriesCount 项 · 账户 $accountsCount 项", style = MiuixTheme.textStyles.body1)
+                    Text(
+                        text = "点击按钮后自动遍历支出、收入、二级分类与资产账户，期间只保留一个可最小化、可拖动的停止按钮。结果先入暂存区，预览确认「应用同步」后才写入，缺失项绝不自动删除。",
+                        style = MiuixTheme.textStyles.footnote1,
+                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    )
+                }
+            }
+        }
         item(key = "cfg_default_title") { SmallTitle(text = "默认账本与账户") }
         item(key = "cfg_default_card") {
             Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 12.dp)) {
@@ -238,7 +302,7 @@ fun QianjiConfigDetailPage(
                     )
                     if (!accHasItems) {
                         Text(
-                            text = "尚未同步账户，可先到「同步钱迹数据」同步。",
+                            text = "尚未同步账户，可点击上方「同步钱迹数据」卡片中的按钮同步。",
                             style = MiuixTheme.textStyles.footnote1,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         )
@@ -284,83 +348,6 @@ fun QianjiConfigDetailPage(
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-fun QianjiDataDetailPage(
-    store: LocalStore,
-    settings: AppSettings,
-    categoriesCount: Int,
-    accountsCount: Int,
-    onOpenSyncWizard: () -> Unit,
-    onBack: () -> Unit,
-    syncState: AutoSyncUiState? = null,
-    onOpenSyncPreview: () -> Unit = {},
-) {
-    val previewState = syncState?.takeIf { it.isPreview }
-    val pendingSummary = if (previewState != null) {
-        remember(previewState, categoriesCount, accountsCount) {
-            val model = SyncReviewLogic.build(
-                existingCategories = store.categories.value,
-                existingAccounts = store.accounts.value,
-                existingBooks = store.books.value,
-                stagedCategories = previewState.stagedCategories,
-                stagedAccounts = previewState.stagedAccounts,
-                stagedBooks = previewState.stagedBooks,
-                partial = previewState.partial,
-                partialFailureDetails = previewState.partialFailureDetails,
-                statusMessage = previewState.statusMessage,
-            )
-            val base = "分类与账户新增 ${model.addedCount}、更新 ${model.changedCount}、未返回保留 ${model.missingKeptCount}"
-            when {
-                previewState.partial && model.orphanCategories.isNotEmpty() -> "$base · 部分结果且含未匹配父级项"
-                previewState.partial -> "$base · 部分结果，需确认后应用"
-                model.orphanCategories.isNotEmpty() -> "$base · 含未匹配父级项，需确认后应用"
-                else -> base
-            }
-        }
-    } else null
-    SettingsDetailScaffold(title = "同步钱迹数据", onBack = onBack) {
-        if (pendingSummary != null) {
-            item(key = "qd_pending_preview") {
-                Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 12.dp)) {
-                    ArrowPreference(
-                        title = "有一次待核对的同步结果",
-                        summary = pendingSummary,
-                        onClick = onOpenSyncPreview,
-                    )
-                }
-            }
-        }
-        item(key = "qd_title") { SmallTitle(text = "同步与图标") }
-        item(key = "qd_card") {
-            Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 12.dp)) {
-                Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(
-                        onClick = onOpenSyncWizard,
-                        modifier = Modifier.fillMaxWidth(),
-                        minHeight = 50.dp,
-                        colors = ButtonDefaults.buttonColorsPrimary(),
-                    ) {
-                        Text("同步钱迹分类和账户", style = MiuixTheme.textStyles.button)
-                    }
-                    Text(text = "本地分类 $categoriesCount 项 · 账户 $accountsCount 项", style = MiuixTheme.textStyles.body1)
-                    Text(
-                        text = "点击按钮后自动遍历支出、收入、二级分类与资产账户，期间只保留一个可最小化、可拖动的停止按钮。结果先入暂存区，预览确认「应用同步」后才写入，缺失项绝不自动删除。",
-                        style = MiuixTheme.textStyles.footnote1,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                    )
-                }
-                SwitchPreference(
-                    insideMargin = CompactRowMargin,
-                    title = "同步时采集图标",
-                    summary = "仅保存小图标裁剪图，失败回退本地图标",
-                    checked = settings.collectIcons,
-                    onCheckedChange = { store.updateSettings { s -> s.copy(collectIcons = it) } },
-                )
             }
         }
     }
@@ -1295,18 +1282,22 @@ fun AutomationDetailPage(
     settings: AppSettings,
     backdrop: Backdrop? = null,
     onBack: () -> Unit,
+    onOpenRoute: (AppRoute) -> Unit = {},
 ) {
     val context = LocalContext.current
     SettingsDetailScaffold(title = "识别与自动化", onBack = onBack) {
-        item(key = "au_title") { SmallTitle(text = "识别行为") }
-        item(key = "au_card") {
-            Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 12.dp)) {
+        item(key = "au_submit_title") { SmallTitle(text = "提交与弹窗") }
+        item(key = "au_submit_card") {
+            Card(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 12.dp),
+                insideMargin = PaddingValues(0.dp),
+            ) {
                 SwitchPreference(
                     insideMargin = CompactRowMargin,
-                    title = "支付后自动识别处理",
-                    summary = "自动化行为配置：控制事件是否进入识别与 OCR 自动处理；需与首页「自动识别服务」总开关同时开启才会自动记账",
-                    checked = settings.autoRecognize,
-                    onCheckedChange = { store.updateSettings { s -> s.copy(autoRecognize = it) } },
+                    title = "无需确认直接提交",
+                    summary = "默认关闭；开启后节点识别的账单直接排队提交，OCR 低置信或字段冲突仍需确认",
+                    checked = settings.directSubmit,
+                    onCheckedChange = { store.updateSettings { s -> s.copy(directSubmit = it) } },
                 )
                 val suppressLabels = listOf("10 秒", "30 秒", "1 分钟", "3 分钟", "10 分钟", "直到离开当前页面")
                 val suppressValues = listOf(10, 30, 60, 180, 600, -1)
@@ -1321,13 +1312,14 @@ fun AutomationDetailPage(
                         store.updateSettings { s -> s.copy(closeSuppressSeconds = suppressValues.getOrElse(idx) { 30 }) }
                     },
                 )
-                SwitchPreference(
-                    insideMargin = CompactRowMargin,
-                    title = "无需确认直接提交",
-                    summary = "默认关闭；开启后节点识别的账单直接排队提交，OCR 低置信或字段冲突仍需确认",
-                    checked = settings.directSubmit,
-                    onCheckedChange = { store.updateSettings { s -> s.copy(directSubmit = it) } },
-                )
+            }
+        }
+        item(key = "au_wx_title") { SmallTitle(text = "微信识别辅助") }
+        item(key = "au_wx_card") {
+            Card(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 12.dp),
+                insideMargin = PaddingValues(0.dp),
+            ) {
                 SwitchPreference(
                     insideMargin = CompactRowMargin,
                     title = "微信离线 OCR 截图兜底",
@@ -1443,8 +1435,8 @@ fun DataPrivacyDetailPage(
     settings: AppSettings,
     backdrop: Backdrop? = null,
     onBack: () -> Unit,
+    onOpenLocalData: () -> Unit = {},
 ) {
-    var confirmClearType by remember { mutableStateOf<String?>(null) }
     var showClearDialog by remember { mutableStateOf(false) }
     var showKeepHistoryConfirm by remember { mutableStateOf(false) }
 
@@ -1474,19 +1466,13 @@ fun DataPrivacyDetailPage(
                     title = "清除识别记录",
                     summary = "删除全部待确认、已提交与已忽略记录",
                     insideMargin = CompactRowMargin,
-                    onClick = {
-                        confirmClearType = "records"
-                        showClearDialog = true
-                    },
+                    onClick = { showClearDialog = true },
                 )
                 ArrowPreference(
                     title = "清理本地分类与账户",
-                    summary = "删除本地已同步与手动添加项，不影响钱迹 App",
+                    summary = "前往本地分类与账户页管理与清理，不影响钱迹 App",
                     insideMargin = CompactRowMargin,
-                    onClick = {
-                        confirmClearType = "synced"
-                        showClearDialog = true
-                    },
+                    onClick = onOpenLocalData,
                 )
             }
         }
@@ -1523,13 +1509,8 @@ fun DataPrivacyDetailPage(
         show = showClearDialog,
         onDismissRequest = { showClearDialog = false },
         backdrop = backdrop,
-        title = if (confirmClearType == "records") "清除识别记录" else "清理本地分类与账户",
-        summary = if (confirmClearType == "records") {
-            "将删除全部待确认、已提交、已忽略记录，同时清空去重缓存（已停留在屏幕上的支付页可能再次提示）。"
-        } else {
-            "将删除本地保存的全部分类与账户（含已同步和手动添加项，保留本地账本与规则），不影响钱迹 App 内数据。可稍后重新同步。"
-        },
-        onDismissFinished = { if (!showClearDialog) confirmClearType = null },
+        title = "清除识别记录",
+        summary = "将删除全部待确认、已提交、已忽略记录，同时清空去重缓存（已停留在屏幕上的支付页可能再次提示）。",
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
             GlassDialogButton(
@@ -1539,7 +1520,7 @@ fun DataPrivacyDetailPage(
             ) { Text("取消", style = MiuixTheme.textStyles.button) }
             GlassDialogButton(
                 onClick = {
-                    if (confirmClearType == "records") store.clearRecords(clearDedupCache = true) else store.clearCategoriesAndAccounts(includeBooks = false)
+                    store.clearRecords(clearDedupCache = true)
                     showClearDialog = false
                     store.emitMessage("已清除所选本地数据")
                 },

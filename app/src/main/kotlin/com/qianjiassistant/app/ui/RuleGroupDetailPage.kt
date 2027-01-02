@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -27,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.qianjiassistant.app.core.BillType
 import com.qianjiassistant.app.core.buildRuleCategoryLookup
@@ -122,39 +122,44 @@ fun RuleGroupDetailPage(
                     }
                 }
             } else {
-                Column(modifier = Modifier.padding(horizontal = 12.dp)) {
-                    SearchBar(
-                        inputField = {
-                            InputField(
-                                query = query,
-                                onQueryChange = { query = it },
-                                onSearch = { focusManager.clearFocus() },
-                                expanded = false,
-                                onExpandedChange = {},
-                                label = "搜索本组关键词或分类",
-                            )
-                        },
-                        expanded = false,
-                        onExpandedChange = {},
-                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                    ) {}
-                    CapsuleSegmentedTabs(
-                        tabs = listOf("全部", "支出", "收入"),
-                        selectedIndex = typeFilter,
-                        onSelect = { typeFilter = it },
-                        backdrop = backdrop,
-                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                    )
-                }
-
                 LazyColumn(
                     state = listState,
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
                         .nestedScroll(scrollBehavior.nestedScrollConnection),
-                    contentPadding = PaddingValues(top = 2.dp, bottom = 12.dp),
+                    contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp),
                 ) {
+                    item(key = "group_search") {
+                        Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 8.dp)) {
+                            SearchBar(
+                                inputField = {
+                                    InputField(
+                                        query = query,
+                                        onQueryChange = { query = it },
+                                        onSearch = { focusManager.clearFocus() },
+                                        expanded = false,
+                                        onExpandedChange = {},
+                                        label = "搜索本组关键词或分类",
+                                    )
+                                },
+                                expanded = false,
+                                onExpandedChange = {},
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {}
+                        }
+                    }
+                    item(key = "group_filter") {
+                        Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 8.dp)) {
+                            CapsuleSegmentedTabs(
+                                tabs = listOf("全部", "支出", "收入"),
+                                selectedIndex = typeFilter,
+                                onSelect = { typeFilter = it },
+                                backdrop = backdrop,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
                     item(key = "rules_title") { SmallTitle(text = "组内规则（${filtered.size}）· 点击规则编辑或删除") }
                     if (filtered.isEmpty()) {
                         item(key = "rules_empty") {
@@ -230,27 +235,34 @@ fun RuleGroupDetailPage(
                             text = "匹配优先级：关键词更长的规则优先；同长度时按规则组与组内列表顺序匹配。账户与账本按设置中的默认规则处理。",
                             style = MiuixTheme.textStyles.footnote1,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
                         )
                     }
-                }
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .navigationBarsPadding()
-                        .padding(horizontal = 12.dp)
-                        .padding(bottom = 10.dp),
-                ) {
-                    Button(
-                        onClick = { showClearGroupRulesDialog = true },
-                        enabled = g.rules.isNotEmpty(),
-                        modifier = Modifier.fillMaxWidth(),
-                        minHeight = 50.dp,
-                        cornerRadius = 16.dp,
-                        colors = ButtonDefaults.buttonColors(color = MiuixTheme.colorScheme.secondaryVariant),
-                    ) {
-                        Text("一键清空本组规则", style = MiuixTheme.textStyles.button)
+                    item(key = "clear_group_rules") {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp)
+                                .padding(bottom = 12.dp),
+                        ) {
+                            Button(
+                                onClick = { if (g.rules.isNotEmpty()) showClearGroupRulesDialog = true },
+                                enabled = g.rules.isNotEmpty(),
+                                modifier = Modifier.fillMaxWidth(),
+                                minHeight = 50.dp,
+                                cornerRadius = 16.dp,
+                                colors = ButtonDefaults.buttonColors(color = MiuixTheme.colorScheme.secondaryVariant),
+                            ) {
+                                Text(
+                                    text = "一键清空本组规则",
+                                    style = MiuixTheme.textStyles.button,
+                                    color = if (g.rules.isNotEmpty()) MiuixTheme.colorScheme.error else MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
                     }
                 }
             }

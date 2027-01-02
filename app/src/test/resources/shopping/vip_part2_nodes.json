@@ -1,0 +1,317 @@
+{
+  "sample": "vip_part2",
+  "platform": "vip",
+  "width": 1440,
+  "height": 3200,
+  "orderNoMasked": "202702029906660",
+  "nodes": [
+    {
+      "text": "退款完成>",
+      "left": 1137,
+      "top": 37,
+      "right": 1366,
+      "bottom": 84
+    },
+    {
+      "text": "[安心购[7天无理由退换]",
+      "left": 437,
+      "top": 43,
+      "right": 848,
+      "bottom": 78
+    },
+    {
+      "text": "领3元券",
+      "left": 1060,
+      "top": 171,
+      "right": 1218,
+      "bottom": 218
+    },
+    {
+      "text": "加入购物车",
+      "left": 1083,
+      "top": 234,
+      "right": 1324,
+      "bottom": 278
+    },
+    {
+      "text": "马克华菲【纯棉上衣】宽..．优惠后￥65.7",
+      "left": 427,
+      "top": 368,
+      "right": 1366,
+      "bottom": 412
+    },
+    {
+      "text": "￥80",
+      "left": 1285,
+      "top": 434,
+      "right": 1372,
+      "bottom": 471
+    },
+    {
+      "text": "卡其色；L",
+      "left": 427,
+      "top": 450,
+      "right": 639,
+      "bottom": 493
+    },
+    {
+      "text": "x1",
+      "left": 1301,
+      "top": 487,
+      "right": 1375,
+      "bottom": 531
+    },
+    {
+      "text": "退款完成〉",
+      "left": 1137,
+      "top": 571,
+      "right": 1366,
+      "bottom": 615
+    },
+    {
+      "text": "【安心购[7天无理由退换]",
+      "left": 440,
+      "top": 575,
+      "right": 848,
+      "bottom": 609
+    },
+    {
+      "text": "领3元券",
+      "left": 1057,
+      "top": 703,
+      "right": 1224,
+      "bottom": 753
+    },
+    {
+      "text": "加入购物车",
+      "left": 1083,
+      "top": 765,
+      "right": 1321,
+      "bottom": 812
+    },
+    {
+      "text": "GXG【纯棉】春秋GXG男..：优惠后￥71.1",
+      "left": 427,
+      "top": 903,
+      "right": 1369,
+      "bottom": 946
+    },
+    {
+      "text": "￥94",
+      "left": 1288,
+      "top": 962,
+      "right": 1372,
+      "bottom": 1003
+    },
+    {
+      "text": "深灰色；L",
+      "left": 424,
+      "top": 981,
+      "right": 639,
+      "bottom": 1025
+    },
+    {
+      "text": "X1",
+      "left": 1301,
+      "top": 1018,
+      "right": 1375,
+      "bottom": 1062
+    },
+    {
+      "text": "退款完成〉",
+      "left": 1137,
+      "top": 1100,
+      "right": 1369,
+      "bottom": 1146
+    },
+    {
+      "text": "[安心购7天无理由退换",
+      "left": 440,
+      "top": 1106,
+      "right": 848,
+      "bottom": 1140
+    },
+    {
+      "text": "加入购物车",
+      "left": 1086,
+      "top": 1296,
+      "right": 1324,
+      "bottom": 1340
+    },
+    {
+      "text": "gxg.jeans【肌理感面料】.：优惠后￥71.1",
+      "left": 421,
+      "top": 1431,
+      "right": 1366,
+      "bottom": 1490
+    },
+    {
+      "text": "￥92",
+      "left": 1288,
+      "top": 1496,
+      "right": 1372,
+      "bottom": 1534
+    },
+    {
+      "text": "灰色（（偏大一个码）；L",
+      "left": 427,
+      "top": 1512,
+      "right": 954,
+      "bottom": 1556
+    },
+    {
+      "text": "x1",
+      "left": 1298,
+      "top": 1550,
+      "right": 1375,
+      "bottom": 1593
+    },
+    {
+      "text": "退款完成〉",
+      "left": 1137,
+      "top": 1631,
+      "right": 1366,
+      "bottom": 1678
+    },
+    {
+      "text": "【安心购[7天无理由退换]",
+      "left": 440,
+      "top": 1637,
+      "right": 848,
+      "bottom": 1671
+    },
+    {
+      "text": "领3元券",
+      "left": 1060,
+      "top": 1765,
+      "right": 1218,
+      "bottom": 1815
+    },
+    {
+      "text": "加入购物车",
+      "left": 1083,
+      "top": 1828,
+      "right": 1324,
+      "bottom": 1875
+    },
+    {
+      "text": "实付",
+      "left": 73,
+      "top": 1965,
+      "right": 183,
+      "bottom": 2015
+    },
+    {
+      "text": "（共减￥128）￥477",
+      "left": 977,
+      "top": 1971,
+      "right": 1369,
+      "bottom": 2018
+    },
+    {
+      "text": "订单编号",
+      "left": 77,
+      "top": 2100,
+      "right": 549,
+      "bottom": 2143
+    },
+    {
+      "text": "202702029906660",
+      "left": 829,
+      "top": 2100,
+      "right": 1366,
+      "bottom": 2143
+    },
+    {
+      "text": "超级VIP|超级VIP本单已为你节省￥5.00",
+      "left": 64,
+      "top": 2234,
+      "right": 941,
+      "bottom": 2275
+    },
+    {
+      "text": ">",
+      "left": 1327,
+      "top": 2237,
+      "right": 1375,
+      "bottom": 2275
+    },
+    {
+      "text": "含15天质量无忧等服务〉",
+      "left": 858,
+      "top": 2400,
+      "right": 1353,
+      "bottom": 2443
+    },
+    {
+      "text": "安心购服务",
+      "left": 73,
+      "top": 2403,
+      "right": 363,
+      "bottom": 2450
+    },
+    {
+      "text": "10天价保（有效期至26-12-21 24时）",
+      "left": 122,
+      "top": 2550,
+      "right": 912,
+      "bottom": 2596
+    },
+    {
+      "text": "已失效",
+      "left": 1189,
+      "top": 2550,
+      "right": 1333,
+      "bottom": 2596
+    },
+    {
+      "text": "不合心意？看看这些好货",
+      "left": 90,
+      "top": 2784,
+      "right": 810,
+      "bottom": 2831
+    },
+    {
+      "text": "更多>",
+      "left": 1198,
+      "top": 2784,
+      "right": 1356,
+      "bottom": 2831
+    },
+    {
+      "text": "罗蒙【加绒加厚】防寒保暖毛",
+      "left": 636,
+      "top": 2912,
+      "right": 1330,
+      "bottom": 2956
+    },
+    {
+      "text": "ROMON罗蒙",
+      "left": 118,
+      "top": 2934,
+      "right": 266,
+      "bottom": 2965
+    },
+    {
+      "text": "衣男冬款加厚针织衫男式针..：",
+      "left": 636,
+      "top": 2984,
+      "right": 1327,
+      "bottom": 3028
+    },
+    {
+      "text": "主款式：套头毛衣",
+      "left": 636,
+      "top": 3071,
+      "right": 957,
+      "bottom": 3106
+    },
+    {
+      "text": "1",
+      "left": 922,
+      "top": 3153,
+      "right": 941,
+      "bottom": 3171
+    }
+  ]
+}

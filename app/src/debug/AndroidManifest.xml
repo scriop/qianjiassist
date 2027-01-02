@@ -14,6 +14,13 @@
             android:name=".debug.DebugFixtureActivity"
             android:exported="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity
+            android:name=".debug.ShoppingSimActivity"
+            android:exported="true"
+            android:launchMode="singleTask" />
+        <activity
+            android:name=".debug.WeChatSimActivity"
+            android:exported="true" />
         <receiver
             android:name=".debug.DebugCommandReceiver"
             android:exported="true">

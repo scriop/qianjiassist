@@ -10,6 +10,10 @@ fun statusForFilterIndex(index: Int): RecordStatus? = when (index) {
 fun sourceAppPackageName(source: String?): String? = when (source?.trim()) {
     "微信" -> "com.tencent.mm"
     "支付宝" -> "com.eg.android.AlipayGphone"
+    "拼多多" -> "com.xunmeng.pinduoduo"
+    "京东" -> "com.jingdong.app.mall"
+    "淘宝" -> "com.taobao.taobao"
+    "唯品会" -> "com.achievo.vipshop"
     else -> null
 }
 

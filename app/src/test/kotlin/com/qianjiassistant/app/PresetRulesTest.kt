@@ -17,16 +17,17 @@ class PresetRulesTest {
         "日常" to listOf("话费网费", "理发", "快递费", "水电煤", "保险"),
         "娱乐" to listOf("电影", "K歌", "聚会", "演出"),
         "住房" to listOf("房租", "房贷", "物业费", "装修"),
-        "医疗" to emptyList(),
+        "医疗" to listOf("挂号费", "就诊", "药品", "住院", "保健"),
         "学习" to listOf("书籍", "培训", "考试", "文具"),
-        "人情" to emptyList(),
+        "人情" to listOf("发红包", "请客送礼", "礼金"),
         "旅行" to listOf("酒店", "景区门票"),
         "育儿" to listOf("奶粉", "玩具", "医疗类"),
-        "汽车" to listOf("停车费", "充电", "车险", "车贷", "洗车", "配件", "汽车罚款", "维修保养", "车检"),
+        "汽车" to listOf("停车费", "充电", "车险", "车贷", "洗车", "配件", "汽车罚款", "过路费", "维修保养", "车检"),
+        "其它" to listOf("月度转账", "婚礼相关"),
         "理财支出" to listOf("基金", "股票", "理财产品"),
     )
 
-    private val incomeTops = listOf("工资", "奖金", "补贴", "报销", "公积金", "收红包", "兼职", "外快", "闲鱼", "退款", "理财")
+    private val incomeTops = listOf("工资", "奖金", "补贴", "报销", "公积金", "收红包", "外快", "股票基金", "闲鱼", "退款", "其他还款", "其它")
 
     private fun sampleCategories(): List<CategoryItem> {
         val out = ArrayList<CategoryItem>()
@@ -80,6 +81,30 @@ class PresetRulesTest {
         )
         val longestHit = RuleMatcher.match(ordered, "汽车贴膜服务", "汽车贴膜服务", BillType.EXPENSE, settings)
         assertEquals("汽车/::/维修保养", longestHit.categoryPath)
+        assertEquals("餐饮/::/饮料" to false, pathFor("特仑苏纯牛奶"))
+        assertEquals("购物/::/电器数码" to false, pathFor("奥克斯煮蛋器"))
+        assertEquals("医疗/::/挂号费" to false, pathFor("华西医院预约挂号"))
+        assertEquals("汽车/::/车险" to false, pathFor("车辆交强险"))
+        assertEquals("其它/::/婚礼相关" to false, pathFor("婚礼跟拍"))
+        assertEquals("其它/::/月度转账" to false, pathFor("给父母生活费"))
+        assertEquals("人情/::/发红包" to false, pathFor("春节发红包"))
+        assertEquals("汽车/::/配件" to false, pathFor("车载充电器"))
+        assertEquals("购物/::/手机配件" to false, pathFor("手机充电器"))
+        assertEquals("交通/::/打车" to false, pathFor("香格里拉包车"))
+        assertNull(RuleMatcher.match(rules, "苹果和安卓设备", "", BillType.EXPENSE, settings).rule)
+        assertNull(RuleMatcher.match(rules, "九寨沟往返", "", BillType.EXPENSE, settings).rule)
+        assertNull(RuleMatcher.match(rules, "火车站寄存", "", BillType.EXPENSE, settings).rule)
+
+        assertEquals("育儿" to false, pathFor("babycare官方旗舰店"))
+        assertEquals("汽车" to false, pathFor("中国石化加油站"))
+        assertEquals("医疗/::/药品" to false, pathFor("叮当快药"))
+        assertEquals("旅行/::/景区门票" to false, pathFor("横店影视城"))
+        assertEquals("餐饮/::/饮料" to false, pathFor("青岛啤酒"))
+        val requiredExpensePaths = userTree.flatMap { (parent, subs) ->
+            if (subs.isEmpty()) listOf(parent) else subs.map { "$parent/::/$it" }
+        }.toSet()
+        val uncovered = requiredExpensePaths - result.toAdd.mapNotNull { it.categoryPath }.toSet()
+        assertTrue("uncovered expense categories: $uncovered", uncovered.isEmpty())
         assertEquals("工资" to false, pathFor("代发工资入账", BillType.INCOME))
         assertEquals("退款" to false, pathFor("订单退款退回", BillType.INCOME))
         // Income rules must not hit expense bills of same keyword.

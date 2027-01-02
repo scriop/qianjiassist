@@ -123,11 +123,11 @@ data class BillRecord(
     val sourceChannel: String = "节点",
     val ocrConfidence: Float? = null,
     val conflictNote: String? = null,
+    val couponCents: Long? = null,
 )
 
 data class AppSettings(
     val serviceEnabled: Boolean = true,
-    val autoRecognize: Boolean = true,
     val enableWechat: Boolean = true,
     val enableAlipay: Boolean = true,
     val directSubmit: Boolean = false,
@@ -144,6 +144,14 @@ data class AppSettings(
     val colorMode: Int = 0,
     val useLastAccountBook: Boolean = true,
     val autoCheckUpdate: Boolean = true,
+    val enablePddOrderDetail: Boolean = false,
+    val enableJdOrderDetail: Boolean = false,
+    val shoppingAlwaysShowConfirm: Boolean = false,
+    val enableTbOrderDetail: Boolean = false,
+    val enableVipOrderDetail: Boolean = false,
+    val enableWechatIncomeDetail: Boolean = false,
+    val enableWechatRedPacketTransfer: Boolean = false,
+    val enableWechatWalletFlow: Boolean = false,
 )
 
 data class NodeSnapshot(
@@ -189,4 +197,6 @@ data class ParsedPayment(
     val orderNo: String?,
     val timeMillis: Long,
     val hasExplicitTime: Boolean,
+    val couponCents: Long? = null,
+    val accountName2: String? = null,
 )

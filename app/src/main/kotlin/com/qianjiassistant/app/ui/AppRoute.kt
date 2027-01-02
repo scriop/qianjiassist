@@ -7,9 +7,9 @@ import top.yukonga.miuix.kmp.nav.core.NavKey
 sealed interface AppRoute : NavKey {
     @Serializable data object Shell : AppRoute
     @Serializable data object QianjiConfig : AppRoute
-    @Serializable data object QianjiData : AppRoute
     @Serializable data object LocalData : AppRoute
     @Serializable data object Automation : AppRoute
+    @Serializable data object ListeningApps : AppRoute
     @Serializable data object BackgroundRun : AppRoute
     @Serializable data object Appearance : AppRoute
     @Serializable data object DataPrivacy : AppRoute

@@ -56,12 +56,14 @@ object CtcDecoder {
         timeSteps: Int,
         numClasses: Int,
         characters: List<String>,
+        validTimeSteps: Int = timeSteps,
     ): Pair<String, Float> {
         val chars = StringBuilder()
         val confs = ArrayList<Float>()
         var prevIdx = -1
         val base = batchIndex * timeSteps * numClasses
-        for (t in 0 until timeSteps) {
+        val steps = validTimeSteps.coerceIn(0, timeSteps)
+        for (t in 0 until steps) {
             val rowOffset = base + t * numClasses
             var bestIdx = 0
             var bestVal = probs[rowOffset]
@@ -114,7 +116,15 @@ object OcrPreprocess {
 object DbPostProcessor {
     data class Box(val l: Int, val t: Int, val r: Int, val b: Int, val score: Float)
 
-    fun detect(probs: FloatArray, mapW: Int, mapH: Int, srcW: Int, srcH: Int): List<Box> {
+    fun detect(
+        probs: FloatArray,
+        mapW: Int,
+        mapH: Int,
+        srcW: Int,
+        srcH: Int,
+        mergeHorizontal: Boolean = false,
+        maxBoxes: Int = 180,
+    ): List<Box> {
         val total = mapW * mapH
         if (probs.size < total) return emptyList()
         val visited = BooleanArray(total)
@@ -167,30 +177,46 @@ object DbPostProcessor {
             val score = sum / cnt.coerceAtLeast(1)
             if (score < 0.5f) continue
             val d = ((w * h * 1.5f) / (2 * (w + h)).coerceAtLeast(1)).toInt().coerceAtLeast(1)
-            val el = (minX - d).coerceAtLeast(0)
-            val er = (maxX + 1 + d).coerceAtMost(mapW)
-            val et = (minY - (d * 0.45f).toInt() - 1).coerceAtLeast(0)
-            val eb = (maxY + 1 + (d * 0.45f).toInt() + 1).coerceAtMost(mapH)
+            val vPad: Int
+            val hPad: Int
+            if (mergeHorizontal) {
+                vPad = (d * 0.45f).toInt() + 1
+                hPad = d
+            } else {
+                // 0.3 阈值连通域只是笔画内核，垂直方向需补足上下笔锋外扩，避免裁掉字顶字底。
+                vPad = maxOf((h * 0.36f).toInt(), (d * 0.62f).toInt(), 3)
+                hPad = (d * 0.8f).toInt().coerceAtLeast(2)
+            }
+            val el = (minX - hPad).coerceAtLeast(0)
+            val er = (maxX + 1 + hPad).coerceAtMost(mapW)
+            val et = (minY - vPad).coerceAtLeast(0)
+            val eb = (maxY + 1 + vPad).coerceAtMost(mapH)
+            // 概率图覆盖的就是 det 缩放图，直接按 map->src 线性比例映射回输入原图坐标。
             val sx = srcW.toFloat() / mapW
             val sy = srcH.toFloat() / mapH
             rawBoxes.add(Box((el * sx).toInt().coerceAtLeast(0), (et * sy).toInt().coerceAtLeast(0), (er * sx).toInt().coerceAtMost(srcW), (eb * sy).toInt().coerceAtMost(srcH), score))
         }
         val sorted = rawBoxes.sortedWith(compareBy({ it.t }, { it.l }))
-        val merged = ArrayList<Box>()
-        for (b in sorted) {
-            val last = merged.lastOrNull()
-            if (last != null) {
-                val overlap = min(last.b, b.b) - max(last.t, b.t)
-                val minH = min(last.b - last.t, b.b - b.t).coerceAtLeast(1)
-                val gap = b.l - last.r
-                if (overlap > minH * 0.5f && gap >= -20 && gap < minH * 1.3f) {
-                    merged[merged.lastIndex] = Box(min(last.l, b.l), min(last.t, b.t), max(last.r, b.r), max(last.b, b.b), (last.score + b.score) / 2f)
-                    continue
+        val kept = if (!mergeHorizontal) {
+            sorted
+        } else {
+            val merged = ArrayList<Box>()
+            for (b in sorted) {
+                val last = merged.lastOrNull()
+                if (last != null) {
+                    val overlap = min(last.b, b.b) - max(last.t, b.t)
+                    val minH = min(last.b - last.t, b.b - b.t).coerceAtLeast(1)
+                    val gap = b.l - last.r
+                    if (overlap > minH * 0.5f && gap >= -20 && gap < minH * 1.3f) {
+                        merged[merged.lastIndex] = Box(min(last.l, b.l), min(last.t, b.t), max(last.r, b.r), max(last.b, b.b), (last.score + b.score) / 2f)
+                        continue
+                    }
                 }
+                merged.add(b)
             }
-            merged.add(b)
+            merged
         }
-        return merged.filter { (it.r - it.l) >= 12 && (it.b - it.t) >= 10 }.sortedWith(compareBy({ it.t }, { it.l })).take(48)
+        return kept.filter { (it.r - it.l) >= 12 && (it.b - it.t) >= 10 }.sortedWith(compareBy({ it.t }, { it.l })).take(maxBoxes.coerceAtLeast(1))
     }
 }
 
@@ -257,9 +283,22 @@ object OcrBillParser {
         }
     }
 
+    private fun hasListPageMarkers(clean: List<OcrSpan>): Boolean {
+        val texts = clean.map { it.cleanText }
+        val strongDetail = PaymentFields.hasStatusAndTimeLabels(texts)
+        return clean.any { s ->
+            PaymentFields.LIST_MARKERS.any { m ->
+                (m != "全部账单" || !strongDetail) && s.cleanText.contains(m)
+            }
+        }
+    }
+
     private fun parseWeChatDetail(clean: List<OcrSpan>, nowMillis: Long, roiHeightPx: Int): OcrBillExtraction? {
         // Never generate from bill lists during OCR.
-        if (clean.any { s -> PaymentFields.LIST_MARKERS.any { m -> s.cleanText.contains(m) } }) return null
+        if (hasListPageMarkers(clean)) return null
+        // 底部四 tab 主界面兜底（防盖在主界面上的弹窗或主页误解析）
+        val fourTabs = listOf("微信", "通讯录", "发现", "我").all { tab -> clean.any { it.cleanText == tab && it.cy > roiHeightPx * 0.6f } }
+        if (fourTabs) return null
         if (clean.any { s -> s.cleanText.contains("红包") || s.cleanText.contains("转账成功") || s.cleanText.contains("信用卡还款") || s.cleanText.contains("提现") }) return null
 
         val timeRaw = findValueNearLabel(clean, PaymentFields.TIME_LABELS)
@@ -284,6 +323,7 @@ object OcrBillParser {
             if (!Money.isValidBillAmountCents(cents)) continue
             var score = s.confidence * 50f
             if (txt.contains("¥") || txt.contains("￥") || txt.endsWith("元")) score += 20f
+            else if (!txt.contains('.') && !txt.contains('-') && !txt.contains('−')) score -= 12f
             if (s.h > medianH * 1.3f) score += 25f
             if (firstTimeLabel == null || s.b < firstTimeLabel.t) score += 20f else score -= 15f
             candidates.add(Cand(cents, score, s))
@@ -368,7 +408,7 @@ object OcrBillParser {
         } || (clean.any { s -> s.cleanText == "当前状态" || s.cleanText == "交易状态" } &&
             clean.any { s -> PaymentFields.TIME_LABELS.any { lab -> s.cleanText == lab || s.cleanText.startsWith("$lab：") || s.cleanText.startsWith("$lab:") } })
         if (isDetailTitle) return parseWeChatDetail(clean, nowMillis, roiHeightPx)
-        if (clean.any { s -> PaymentFields.LIST_MARKERS.any { m -> s.cleanText.contains(m) } }) return null
+        if (hasListPageMarkers(clean)) return null
         val topLines = clean.filter { it.t < roiHeightPx * 0.45f }
 
         val hasBanner = topLines.any { s -> isStandaloneBanner(s.cleanText) }

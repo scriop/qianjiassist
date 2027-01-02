@@ -1,0 +1,324 @@
+{
+  "sample": "tb_neg_flash",
+  "platform": "tb",
+  "width": 1440,
+  "height": 3200,
+  "orderNoMasked": "202702029906400",
+  "nodes": [
+    {
+      "text": "M",
+      "left": 819,
+      "top": 59,
+      "right": 1346,
+      "bottom": 118
+    },
+    {
+      "text": "19:35 @",
+      "left": 99,
+      "top": 68,
+      "right": 315,
+      "bottom": 115
+    },
+    {
+      "text": "の",
+      "left": 1160,
+      "top": 209,
+      "right": 1243,
+      "bottom": 253
+    },
+    {
+      "text": "←",
+      "left": 57,
+      "top": 228,
+      "right": 122,
+      "bottom": 278
+    },
+    {
+      "text": "客服",
+      "left": 1163,
+      "top": 268,
+      "right": 1247,
+      "bottom": 309
+    },
+    {
+      "text": "订单已送达>",
+      "left": 61,
+      "top": 406,
+      "right": 591,
+      "bottom": 471
+    },
+    {
+      "text": "早",
+      "left": 141,
+      "top": 787,
+      "right": 205,
+      "bottom": 840
+    },
+    {
+      "text": "口",
+      "left": 623,
+      "top": 790,
+      "right": 694,
+      "bottom": 840
+    },
+    {
+      "text": "口",
+      "left": 867,
+      "top": 790,
+      "right": 935,
+      "bottom": 840
+    },
+    {
+      "text": "币",
+      "left": 379,
+      "top": 793,
+      "right": 443,
+      "bottom": 840
+    },
+    {
+      "text": "V",
+      "left": 1330,
+      "top": 806,
+      "right": 1369,
+      "bottom": 828
+    },
+    {
+      "text": "再买一单",
+      "left": 67,
+      "top": 868,
+      "right": 270,
+      "bottom": 918
+    },
+    {
+      "text": "联系商家联系骑士打赏骑士",
+      "left": 559,
+      "top": 871,
+      "right": 1240,
+      "bottom": 915
+    },
+    {
+      "text": "评价",
+      "left": 360,
+      "top": 875,
+      "right": 462,
+      "bottom": 915
+    },
+    {
+      "text": "更多",
+      "left": 1298,
+      "top": 875,
+      "right": 1395,
+      "bottom": 912
+    },
+    {
+      "text": "币评价得150淘金币",
+      "left": 83,
+      "top": 987,
+      "right": 556,
+      "bottom": 1034
+    },
+    {
+      "text": "淘金币限时领取04：24：03后失效",
+      "left": 57,
+      "top": 1212,
+      "right": 945,
+      "bottom": 1259
+    },
+    {
+      "text": "精致机场地勤车",
+      "left": 424,
+      "top": 1309,
+      "right": 684,
+      "bottom": 1353
+    },
+    {
+      "text": "300",
+      "left": 128,
+      "top": 1340,
+      "right": 311,
+      "bottom": 1412
+    },
+    {
+      "text": "6意",
+      "left": 1176,
+      "top": 1387,
+      "right": 1227,
+      "bottom": 1409
+    },
+    {
+      "text": "币",
+      "left": 180,
+      "top": 1471,
+      "right": 257,
+      "bottom": 1509
+    },
+    {
+      "text": "可抵3.0元",
+      "left": 112,
+      "top": 1537,
+      "right": 327,
+      "bottom": 1584
+    },
+    {
+      "text": "可抵0.05元可抵0.6元",
+      "left": 401,
+      "top": 1562,
+      "right": 961,
+      "bottom": 1606
+    },
+    {
+      "text": "可抵6.98元",
+      "left": 1076,
+      "top": 1562,
+      "right": 1321,
+      "bottom": 1606
+    },
+    {
+      "text": "立即领取",
+      "left": 125,
+      "top": 1615,
+      "right": 311,
+      "bottom": 1662
+    },
+    {
+      "text": "￥199.4",
+      "left": 736,
+      "top": 1637,
+      "right": 906,
+      "bottom": 1687
+    },
+    {
+      "text": "￥80.93",
+      "left": 1073,
+      "top": 1637,
+      "right": 1247,
+      "bottom": 1687
+    },
+    {
+      "text": "¥16.95",
+      "left": 401,
+      "top": 1640,
+      "right": 562,
+      "bottom": 1687
+    },
+    {
+      "text": "闪购霸碗盖码饭（杭州圆伦大厦店）〉",
+      "left": 61,
+      "top": 1825,
+      "right": 977,
+      "bottom": 1868
+    },
+    {
+      "text": "闪购准时达",
+      "left": 1163,
+      "top": 1825,
+      "right": 1372,
+      "bottom": 1868
+    },
+    {
+      "text": "招牌双荤任意拼",
+      "left": 250,
+      "top": 1950,
+      "right": 388,
+      "bottom": 1981
+    },
+    {
+      "text": "家多小楼",
+      "left": 250,
+      "top": 1990,
+      "right": 388,
+      "bottom": 2018
+    },
+    {
+      "text": "共2件",
+      "left": 1253,
+      "top": 1990,
+      "right": 1385,
+      "bottom": 2037
+    },
+    {
+      "text": "惠宽电容",
+      "left": 244,
+      "top": 2025,
+      "right": 385,
+      "bottom": 2062
+    },
+    {
+      "text": "总优惠￥35.2实付￥20.6",
+      "left": 800,
+      "top": 2162,
+      "right": 1382,
+      "bottom": 2209
+    },
+    {
+      "text": "价格明细",
+      "left": 64,
+      "top": 2165,
+      "right": 350,
+      "bottom": 2212
+    },
+    {
+      "text": "发票",
+      "left": 57,
+      "top": 2350,
+      "right": 170,
+      "bottom": 2403
+    },
+    {
+      "text": "未添加开票信息〉",
+      "left": 983,
+      "top": 2359,
+      "right": 1375,
+      "bottom": 2403
+    },
+    {
+      "text": "订单号",
+      "left": 57,
+      "top": 2484,
+      "right": 215,
+      "bottom": 2531
+    },
+    {
+      "text": "202702029906400",
+      "left": 726,
+      "top": 2487,
+      "right": 1385,
+      "bottom": 2534
+    },
+    {
+      "text": "订单信息",
+      "left": 57,
+      "top": 2615,
+      "right": 311,
+      "bottom": 2665
+    },
+    {
+      "text": "√",
+      "left": 286,
+      "top": 2618,
+      "right": 347,
+      "bottom": 2653
+    },
+    {
+      "text": "安心权益 2项服务保障中",
+      "left": 57,
+      "top": 2806,
+      "right": 623,
+      "bottom": 2853
+    },
+    {
+      "text": "查看全部〉",
+      "left": 1112,
+      "top": 2806,
+      "right": 1378,
+      "bottom": 2850
+    },
+    {
+      "text": "去申请>",
+      "left": 466,
+      "top": 2953,
+      "right": 671,
+      "bottom": 2996
+    }
+  ]
+}

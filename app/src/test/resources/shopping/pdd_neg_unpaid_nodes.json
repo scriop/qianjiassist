@@ -1,0 +1,106 @@
+{
+ "sample": "pdd_neg_unpaid",
+ "platform": "pdd",
+ "width": 1440,
+ "height": 3200,
+ "nodes": [
+  {
+   "text": "待付款",
+   "left": 619,
+   "top": 225,
+   "right": 825,
+   "bottom": 296
+  },
+  {
+   "text": "测试用户 199****0000",
+   "left": 165,
+   "top": 495,
+   "right": 600,
+   "bottom": 545
+  },
+  {
+   "text": "多美卡红白盒亚洲限定40号",
+   "left": 509,
+   "top": 863,
+   "right": 1174,
+   "bottom": 918
+  },
+  {
+   "text": "¥29.8",
+   "left": 1261,
+   "top": 875,
+   "right": 1393,
+   "bottom": 924
+  },
+  {
+   "text": "特斯拉Model Y合金警车模型玩...",
+   "left": 500,
+   "top": 936,
+   "right": 1197,
+   "bottom": 990
+  },
+  {
+   "text": "7天无理由退货",
+   "left": 763,
+   "top": 1168,
+   "right": 1122,
+   "bottom": 1237
+  },
+  {
+   "text": "拼单价",
+   "left": 48,
+   "top": 1465,
+   "right": 219,
+   "bottom": 1523
+  },
+  {
+   "text": "¥29.8",
+   "left": 1245,
+   "top": 1471,
+   "right": 1392,
+   "bottom": 1520
+  },
+  {
+   "text": "店铺优惠",
+   "left": 48,
+   "top": 1585,
+   "right": 252,
+   "bottom": 1643
+  },
+  {
+   "text": "-¥3",
+   "left": 1300,
+   "top": 1592,
+   "right": 1393,
+   "bottom": 1640
+  },
+  {
+   "text": "应付",
+   "left": 48,
+   "top": 1709,
+   "right": 161,
+   "bottom": 1767
+  },
+  {
+   "text": "已优惠3元 ¥26.8(免运费)",
+   "left": 1038,
+   "top": 1709,
+   "right": 1393,
+   "bottom": 1769
+  },
+  {
+   "text": "立即支付",
+   "left": 48,
+   "top": 1950,
+   "right": 287,
+   "bottom": 2010
+  },
+  {
+   "text": "去支付",
+   "left": 1060,
+   "top": 2980,
+   "right": 1255,
+   "bottom": 3055
+  }
+ ]
+}

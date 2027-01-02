@@ -1,0 +1,183 @@
+{
+ "sample": "pdd_pos_mat",
+ "platform": "pdd",
+ "width": 1280,
+ "height": 2844,
+ "nodes": [
+  {
+   "text": "交易成功",
+   "left": 526,
+   "top": 201,
+   "right": 753,
+   "bottom": 261
+  },
+  {
+   "text": "已签收",
+   "left": 45,
+   "top": 425,
+   "right": 196,
+   "bottom": 479
+  },
+  {
+   "text": "朗格家饰旗舰店",
+   "left": 139,
+   "top": 582,
+   "right": 472,
+   "bottom": 631
+  },
+  {
+   "text": "品牌认证",
+   "left": 485,
+   "top": 581,
+   "right": 657,
+   "bottom": 634
+  },
+  {
+   "text": "你有一张5元无门槛券待领取",
+   "left": 382,
+   "top": 712,
+   "right": 945,
+   "bottom": 757
+  },
+  {
+   "text": "百亿补贴",
+   "left": 348,
+   "top": 802,
+   "right": 527,
+   "bottom": 858
+  },
+  {
+   "text": "品牌",
+   "left": 537,
+   "top": 802,
+   "right": 640,
+   "bottom": 858
+  },
+  {
+   "text": "朗格航天硅桌垫小",
+   "left": 654,
+   "top": 805,
+   "right": 1036,
+   "bottom": 854
+  },
+  {
+   "text": "¥43.9",
+   "left": 1123,
+   "top": 816,
+   "right": 1239,
+   "bottom": 858
+  },
+  {
+   "text": "学生办公护眼环保无味防污耐脏...",
+   "left": 350,
+   "top": 869,
+   "right": 1047,
+   "bottom": 917
+  },
+  {
+   "text": "×1",
+   "left": 1196,
+   "top": 882,
+   "right": 1236,
+   "bottom": 918
+  },
+  {
+   "text": "航天硅5.0【椰子灰乳】护眼减弱强",
+   "left": 349,
+   "top": 948,
+   "right": 1037,
+   "bottom": 992
+  },
+  {
+   "text": "光+荔纹防滑,85X140cm",
+   "left": 349,
+   "top": 1010,
+   "right": 1003,
+   "bottom": 1058
+  },
+  {
+   "text": "7天价保",
+   "left": 346,
+   "top": 1080,
+   "right": 551,
+   "bottom": 1137
+  },
+  {
+   "text": "退货包运费已失效",
+   "left": 563,
+   "top": 1084,
+   "right": 946,
+   "bottom": 1129
+  },
+  {
+   "text": "联系商家",
+   "left": 666,
+   "top": 1352,
+   "right": 943,
+   "bottom": 1409
+  },
+  {
+   "text": "申请退款",
+   "left": 1017,
+   "top": 1355,
+   "right": 1218,
+   "bottom": 1406
+  },
+  {
+   "text": "补贴后共优惠¥5.2",
+   "left": 41,
+   "top": 1505,
+   "right": 396,
+   "bottom": 1550
+  },
+  {
+   "text": "先用后付",
+   "left": 569,
+   "top": 1507,
+   "right": 745,
+   "bottom": 1551
+  },
+  {
+   "text": "实付:",
+   "left": 766,
+   "top": 1507,
+   "right": 854,
+   "bottom": 1552
+  },
+  {
+   "text": "¥38.7",
+   "left": 858,
+   "top": 1506,
+   "right": 1007,
+   "bottom": 1555
+  },
+  {
+   "text": "(免运费)",
+   "left": 1080,
+   "top": 1509,
+   "right": 1237,
+   "bottom": 1553
+  },
+  {
+   "text": "订单号：",
+   "left": 42,
+   "top": 1618,
+   "right": 190,
+   "bottom": 1658
+  },
+  {
+   "text": "202601-99000000000001",
+   "left": 230,
+   "top": 1620,
+   "right": 775,
+   "bottom": 1672
+  },
+  {
+   "text": "复制",
+   "left": 815,
+   "top": 1614,
+   "right": 902,
+   "bottom": 1660
+  }
+ ]
+}

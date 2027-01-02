@@ -1,0 +1,317 @@
+{
+  "sample": "jd_mabu_normal",
+  "platform": "jd",
+  "width": 1440,
+  "height": 3200,
+  "orderNoMasked": "202702029906540",
+  "nodes": [
+    {
+      "text": "202",
+      "left": 73,
+      "top": 34,
+      "right": 289,
+      "bottom": 125
+    },
+    {
+      "text": "6",
+      "left": 813,
+      "top": 43,
+      "right": 1330,
+      "bottom": 125
+    },
+    {
+      "text": "①完成",
+      "left": 591,
+      "top": 221,
+      "right": 861,
+      "bottom": 290
+    },
+    {
+      "text": "自营苏诺京东自营旗舰店",
+      "left": 64,
+      "top": 428,
+      "right": 774,
+      "bottom": 475
+    },
+    {
+      "text": "进店〉",
+      "left": 1202,
+      "top": 478,
+      "right": 1382,
+      "bottom": 528
+    },
+    {
+      "text": "回头客超2.4万近90天5千好评",
+      "left": 70,
+      "top": 537,
+      "right": 713,
+      "bottom": 581
+    },
+    {
+      "text": "suno苏诺",
+      "left": 77,
+      "top": 659,
+      "right": 170,
+      "bottom": 690
+    },
+    {
+      "text": "京东超市苏诺抹布30*3..：①到手￥8.78",
+      "left": 417,
+      "top": 659,
+      "right": 1391,
+      "bottom": 715
+    },
+    {
+      "text": "强势除尘",
+      "left": 64,
+      "top": 715,
+      "right": 196,
+      "bottom": 753
+    },
+    {
+      "text": "￥13.9",
+      "left": 1253,
+      "top": 740,
+      "right": 1391,
+      "bottom": 787
+    },
+    {
+      "text": "双面两用",
+      "left": 67,
+      "top": 756,
+      "right": 192,
+      "bottom": 790
+    },
+    {
+      "text": "数量×1，【爆款】强吸方",
+      "left": 417,
+      "top": 759,
+      "right": 967,
+      "bottom": 803
+    },
+    {
+      "text": "家用保洁",
+      "left": 73,
+      "top": 812,
+      "right": 163,
+      "bottom": 846
+    },
+    {
+      "text": "支持7天无理由退货·7天价保",
+      "left": 417,
+      "top": 843,
+      "right": 1054,
+      "bottom": 887
+    },
+    {
+      "text": "一“布”搞定",
+      "left": 90,
+      "top": 859,
+      "right": 173,
+      "bottom": 878
+    },
+    {
+      "text": "送朋友",
+      "left": 205,
+      "top": 1046,
+      "right": 433,
+      "bottom": 1096
+    },
+    {
+      "text": "退款/售后",
+      "left": 511,
+      "top": 1046,
+      "right": 732,
+      "bottom": 1093
+    },
+    {
+      "text": "加购物车",
+      "left": 819,
+      "top": 1046,
+      "right": 1018,
+      "bottom": 1093
+    },
+    {
+      "text": "At使用说明",
+      "left": 1096,
+      "top": 1046,
+      "right": 1366,
+      "bottom": 1093
+    },
+    {
+      "text": "实付款",
+      "left": 57,
+      "top": 1193,
+      "right": 237,
+      "bottom": 1246
+    },
+    {
+      "text": "共减￥7.05合计￥8.78",
+      "left": 784,
+      "top": 1193,
+      "right": 1343,
+      "bottom": 1250
+    },
+    {
+      "text": "订单编号",
+      "left": 57,
+      "top": 1312,
+      "right": 289,
+      "bottom": 1362
+    },
+    {
+      "text": "202702029906540",
+      "left": 765,
+      "top": 1315,
+      "right": 1378,
+      "bottom": 1359
+    },
+    {
+      "text": "支付方式",
+      "left": 51,
+      "top": 1425,
+      "right": 295,
+      "bottom": 1484
+    },
+    {
+      "text": "银行卡支付>",
+      "left": 1051,
+      "top": 1431,
+      "right": 1385,
+      "bottom": 1478
+    },
+    {
+      "text": "全部订单信息",
+      "left": 530,
+      "top": 1556,
+      "right": 912,
+      "bottom": 1606
+    },
+    {
+      "text": "快速解决问题",
+      "left": 61,
+      "top": 1787,
+      "right": 440,
+      "bottom": 1837
+    },
+    {
+      "text": "商品坏了怎么办",
+      "left": 96,
+      "top": 1950,
+      "right": 482,
+      "bottom": 1996
+    },
+    {
+      "text": "商品少配件/...",
+      "left": 597,
+      "top": 1950,
+      "right": 932,
+      "bottom": 1996
+    },
+    {
+      "text": "商品降价怎么",
+      "left": 1070,
+      "top": 1950,
+      "right": 1388,
+      "bottom": 1996
+    },
+    {
+      "text": "店铺客服",
+      "left": 295,
+      "top": 2109,
+      "right": 523,
+      "bottom": 2159
+    },
+    {
+      "text": "PLUS专属客服",
+      "left": 941,
+      "top": 2109,
+      "right": 1314,
+      "bottom": 2159
+    },
+    {
+      "text": "商品/活动",
+      "left": 292,
+      "top": 2181,
+      "right": 514,
+      "bottom": 2234
+    },
+    {
+      "text": "物流/售后/平台",
+      "left": 941,
+      "top": 2187,
+      "right": 1272,
+      "bottom": 2234
+    },
+    {
+      "text": "安心保障",
+      "left": 54,
+      "top": 2384,
+      "right": 321,
+      "bottom": 2443
+    },
+    {
+      "text": "查看全部〉",
+      "left": 1128,
+      "top": 2393,
+      "right": 1372,
+      "bottom": 2440
+    },
+    {
+      "text": "价格保障",
+      "left": 170,
+      "top": 2521,
+      "right": 398,
+      "bottom": 2568
+    },
+    {
+      "text": "已失效〉",
+      "left": 1141,
+      "top": 2671,
+      "right": 1346,
+      "bottom": 2721
+    },
+    {
+      "text": "7天价保在下单后7天内，商品出...",
+      "left": 199,
+      "top": 2675,
+      "right": 945,
+      "bottom": 2718
+    },
+    {
+      "text": "20京豆",
+      "left": 909,
+      "top": 2887,
+      "right": 1057,
+      "bottom": 2937
+    },
+    {
+      "text": "更多",
+      "left": 38,
+      "top": 2940,
+      "right": 167,
+      "bottom": 2996
+    },
+    {
+      "text": "退款/售后",
+      "left": 440,
+      "top": 2950,
+      "right": 694,
+      "bottom": 3009
+    },
+    {
+      "text": "评价晒单",
+      "left": 793,
+      "top": 2953,
+      "right": 1022,
+      "bottom": 3003
+    },
+    {
+      "text": "再次购买",
+      "left": 1137,
+      "top": 2956,
+      "right": 1362,
+      "bottom": 3006
+    }
+  ]
+}

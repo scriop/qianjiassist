@@ -1,0 +1,43 @@
+{
+ "sample": "jd_neg_product",
+ "platform": "jd",
+ "width": 1280,
+ "height": 2844,
+ "nodes": [
+  {
+   "text": "¥239",
+   "left": 45,
+   "top": 1745,
+   "right": 225,
+   "bottom": 1820
+  },
+  {
+   "text": "无印良品牛奶绒四件套 冬季加厚保暖床上用品套",
+   "left": 157,
+   "top": 2159,
+   "right": 1210,
+   "bottom": 2210
+  },
+  {
+   "text": "件1.8/2米双人枕套床单被套220*240cm",
+   "left": 53,
+   "top": 2236,
+   "right": 964,
+   "bottom": 2287
+  },
+  {
+   "text": "加入购物车",
+   "left": 525,
+   "top": 2630,
+   "right": 790,
+   "bottom": 2710
+  },
+  {
+   "text": "立即购买",
+   "left": 950,
+   "top": 2630,
+   "right": 1165,
+   "bottom": 2710
+  }
+ ]
+}

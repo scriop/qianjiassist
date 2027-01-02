@@ -2,6 +2,7 @@ package com.qianjiassistant.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,6 +23,7 @@ import com.qianjiassistant.app.service.QianjiAccessibilityService
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.glass.GlassCard
 import top.yukonga.miuix.kmp.glass.GlassDialog
@@ -57,25 +59,6 @@ fun SyncWizardContent(
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        SwitchPreference(
-            title = "同步时采集图标（可选）",
-            summary = "开启后同步过程按批次截图裁剪分类/账户图标；仅图标截图批次期间短暂进入隐藏态并在批次结束后恢复，普通点击和滚动保持显示",
-            checked = settings.collectIcons,
-            onCheckedChange = { checked -> store.updateSettings { s -> s.copy(collectIcons = checked) } },
-            modifier = Modifier.padding(bottom = 12.dp),
-        )
-
-        GlassCard(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-            BasicComponent(
-                title = "无障碍与截屏能力",
-                summary = when {
-                    !accessibilityReady -> "无障碍未连接，无法开始自动同步。请先在首页开启无障碍服务。"
-                    settings.collectIcons -> "无障碍已运行；图标采集已开启（仅裁剪小图标，原图立即释放，失败回退本地图标）"
-                    else -> "无障碍已运行；图标采集未开启，将只同步名称与层级并使用本地图标"
-                },
-            )
-        }
-
         if (state.active) {
             GlassCard(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -121,6 +104,25 @@ fun SyncWizardContent(
                 }
             }
         } else {
+            GlassCard(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp), insideMargin = PaddingValues(0.dp)) {
+                SwitchPreference(
+                    title = "同步时采集图标",
+                    summary = "仅裁剪小图标，失败回退本地图标；截图批次期间悬浮条短暂隐藏",
+                    checked = settings.collectIcons,
+                    onCheckedChange = { checked -> store.updateSettings { s -> s.copy(collectIcons = checked) } },
+                    insideMargin = CompactRowMargin,
+                )
+                HorizontalDivider(thickness = 0.5.dp, color = MiuixTheme.colorScheme.dividerLine)
+                BasicComponent(
+                    title = "无障碍与截屏能力",
+                    summary = when {
+                        !accessibilityReady -> "无障碍未连接，无法开始自动同步。请先在首页开启无障碍服务。"
+                        settings.collectIcons -> "无障碍已运行；图标采集已开启（失败回退本地图标）"
+                        else -> "无障碍已运行；图标采集未开启，将只同步名称与层级并使用本地图标"
+                    },
+                    insideMargin = CompactRowMargin,
+                )
+            }
             GlassCard(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (state.isPreview) {
@@ -137,7 +139,7 @@ fun SyncWizardContent(
                         text = "流程说明：\n" +
                             "1. 点击下方按钮后，脚本自动拉起钱迹并遍历：支出一级/二级分类 → 切换收入一级/二级分类 → 资产账户与图标。\n" +
                             "2. 全程自动点击、展开（已展开不会重复折叠）和滚动（连续无变化自动停止），不点击新增/编辑/删除/保存。\n" +
-                            "3. 底部保留紧凑 Glass 悬浮栏（不弹 Toast 打扰，支持拖动位置，点击信息区可收起或展开；仅图标采集批次临时隐藏），可随时点击红色「停止」按钮停止同步。\n" +
+                            "3. 底部保留紧凑 Glass 悬浮栏（不弹 Toast 打扰，支持拖动位置，点击信息区可收起或展开；仅图标采集批次临时隐藏），可随时点击「停止」按钮停止同步。\n" +
                             "4. 完成后自动打开「同步结果核对」全屏页展示完整结构与新增、更新和未返回保留项。只有点击「应用同步」才会更新本地；放弃、取消或异常都不会改动原有数据。",
                         style = MiuixTheme.textStyles.body2,
                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary,

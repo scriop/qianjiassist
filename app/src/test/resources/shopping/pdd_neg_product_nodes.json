@@ -1,0 +1,43 @@
+{
+ "sample": "pdd_neg_product",
+ "platform": "pdd",
+ "width": 1280,
+ "height": 2844,
+ "nodes": [
+  {
+   "text": "首件¥26.8",
+   "left": 41,
+   "top": 1313,
+   "right": 393,
+   "bottom": 1388
+  },
+  {
+   "text": "多美卡红白盒亚洲限定40号特斯拉Model Y合金警车",
+   "left": 41,
+   "top": 1637,
+   "right": 1202,
+   "bottom": 1690
+  },
+  {
+   "text": "模型玩具【200天内发货】",
+   "left": 40,
+   "top": 1718,
+   "right": 605,
+   "bottom": 1770
+  },
+  {
+   "text": "免费送货上楼 · 7天无理由退货 · 假一赔十",
+   "left": 108,
+   "top": 2548,
+   "right": 1222,
+   "bottom": 2607
+  },
+  {
+   "text": "发起拼单",
+   "left": 935,
+   "top": 2690,
+   "right": 1225,
+   "bottom": 2760
+  }
+ ]
+}

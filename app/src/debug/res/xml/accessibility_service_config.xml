@@ -6,6 +6,6 @@
     android:canRetrieveWindowContent="true"
     android:canPerformGestures="true"
     android:canTakeScreenshot="true"
-    android:notificationTimeout="200"
-    android:packageNames="com.tencent.mm,com.eg.android.AlipayGphone,com.mutangtech.qianji,com.qianjiassistant.app"
+    android:notificationTimeout="10"
+    android:packageNames="com.tencent.mm,com.eg.android.AlipayGphone,com.mutangtech.qianji,com.qianjiassistant.app,com.xunmeng.pinduoduo,com.jingdong.app.mall,com.taobao.taobao,com.achievo.vipshop"
     android:description="@string/accessibility_service_description" />

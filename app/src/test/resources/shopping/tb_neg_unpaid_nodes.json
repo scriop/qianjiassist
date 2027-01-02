@@ -1,0 +1,289 @@
+{
+  "sample": "tb_neg_unpaid",
+  "platform": "tb",
+  "width": 1440,
+  "height": 3200,
+  "orderNoMasked": "202702029906320",
+  "nodes": [
+    {
+      "text": "1%",
+      "left": 829,
+      "top": 56,
+      "right": 1346,
+      "bottom": 112
+    },
+    {
+      "text": "19:36 @",
+      "left": 102,
+      "top": 65,
+      "right": 318,
+      "bottom": 112
+    },
+    {
+      "text": "待付款",
+      "left": 597,
+      "top": 240,
+      "right": 845,
+      "bottom": 309
+    },
+    {
+      "text": "自",
+      "left": 1189,
+      "top": 246,
+      "right": 1253,
+      "bottom": 300
+    },
+    {
+      "text": "承诺48小时内发货",
+      "left": 70,
+      "top": 443,
+      "right": 736,
+      "bottom": 490
+    },
+    {
+      "text": "预计明天发货",
+      "left": 160,
+      "top": 534,
+      "right": 472,
+      "bottom": 581
+    },
+    {
+      "text": "修改>",
+      "left": 1234,
+      "top": 678,
+      "right": 1378,
+      "bottom": 728
+    },
+    {
+      "text": "EPOMAKER旗舰店",
+      "left": 231,
+      "top": 968,
+      "right": 729,
+      "bottom": 1015
+    },
+    {
+      "text": "进店逛逛〉",
+      "left": 1125,
+      "top": 1006,
+      "right": 1378,
+      "bottom": 1053
+    },
+    {
+      "text": "88VIP好评率100%，平均11小时退款",
+      "left": 228,
+      "top": 1053,
+      "right": 977,
+      "bottom": 1096
+    },
+    {
+      "text": "ERUTEKE",
+      "left": 83,
+      "top": 1209,
+      "right": 125,
+      "bottom": 1231
+    },
+    {
+      "text": "EPOMAKERTH65无线三模客..√￥599",
+      "left": 430,
+      "top": 1209,
+      "right": 1382,
+      "bottom": 1253
+    },
+    {
+      "text": "TH65",
+      "left": 77,
+      "top": 1243,
+      "right": 170,
+      "bottom": 1284
+    },
+    {
+      "text": "复古灰-云玉轴",
+      "left": 430,
+      "top": 1303,
+      "right": 729,
+      "bottom": 1337
+    },
+    {
+      "text": "x1",
+      "left": 1333,
+      "top": 1303,
+      "right": 1385,
+      "bottom": 1346
+    },
+    {
+      "text": "[退货宝]假一赔四]极速退款>",
+      "left": 424,
+      "top": 1378,
+      "right": 1022,
+      "bottom": 1421
+    },
+    {
+      "text": "实付价￥341价格明细>",
+      "left": 427,
+      "top": 1459,
+      "right": 964,
+      "bottom": 1506
+    },
+    {
+      "text": "备忘",
+      "left": 1221,
+      "top": 1459,
+      "right": 1388,
+      "bottom": 1509
+    },
+    {
+      "text": "加入购物车",
+      "left": 1099,
+      "top": 1575,
+      "right": 1353,
+      "bottom": 1621
+    },
+    {
+      "text": "商品总价 共1件",
+      "left": 61,
+      "top": 1750,
+      "right": 430,
+      "bottom": 1800
+    },
+    {
+      "text": "￥599",
+      "left": 1221,
+      "top": 1750,
+      "right": 1385,
+      "bottom": 1803
+    },
+    {
+      "text": "店铺优惠超级立减",
+      "left": 122,
+      "top": 1921,
+      "right": 559,
+      "bottom": 1968
+    },
+    {
+      "text": "-¥240>",
+      "left": 1147,
+      "top": 1921,
+      "right": 1378,
+      "bottom": 1971
+    },
+    {
+      "text": "?",
+      "left": 73,
+      "top": 1925,
+      "right": 118,
+      "bottom": 1962
+    },
+    {
+      "text": "平台优惠 平台礼金",
+      "left": 141,
+      "top": 2068,
+      "right": 556,
+      "bottom": 2112
+    },
+    {
+      "text": "-¥18>",
+      "left": 1192,
+      "top": 2068,
+      "right": 1382,
+      "bottom": 2121
+    },
+    {
+      "text": "8",
+      "left": 73,
+      "top": 2075,
+      "right": 157,
+      "bottom": 2103
+    },
+    {
+      "text": "需付款优惠解析",
+      "left": 57,
+      "top": 2215,
+      "right": 540,
+      "bottom": 2265
+    },
+    {
+      "text": "共减￥258|￥341|明细^",
+      "left": 768,
+      "top": 2221,
+      "right": 1382,
+      "bottom": 2265
+    },
+    {
+      "text": "支付宝",
+      "left": 154,
+      "top": 2415,
+      "right": 315,
+      "bottom": 2462
+    },
+    {
+      "text": "分期付款",
+      "left": 157,
+      "top": 2568,
+      "right": 366,
+      "bottom": 2615
+    },
+    {
+      "text": "招商银行信用卡",
+      "left": 138,
+      "top": 2725,
+      "right": 562,
+      "bottom": 2771
+    },
+    {
+      "text": "6交通银行信用卡",
+      "left": 745,
+      "top": 2725,
+      "right": 1176,
+      "bottom": 2771
+    },
+    {
+      "text": "O",
+      "left": 1369,
+      "top": 2734,
+      "right": 1401,
+      "bottom": 2756
+    },
+    {
+      "text": "共1件合计:￥341",
+      "left": 527,
+      "top": 2956,
+      "right": 941,
+      "bottom": 3006
+    },
+    {
+      "text": "继续付款",
+      "left": 1073,
+      "top": 2965,
+      "right": 1292,
+      "bottom": 3015
+    },
+    {
+      "text": "剩余23：59:56",
+      "left": 1063,
+      "top": 3025,
+      "right": 1311,
+      "bottom": 3071
+    },
+    {
+      "text": "共减￥258.00",
+      "left": 623,
+      "top": 3028,
+      "right": 948,
+      "bottom": 3075
+    },
+    {
+      "text": "取消",
+      "left": 160,
+      "top": 3040,
+      "right": 279,
+      "bottom": 3087
+    },
+    {
+      "text": "客服",
+      "left": 51,
+      "top": 3043,
+      "right": 154,
+      "bottom": 3084
+    }
+  ]
+}

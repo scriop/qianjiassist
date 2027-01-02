@@ -41,7 +41,13 @@ class DebugCommandReceiver : BroadcastReceiver() {
                         r.recycle()
                         if (snap != null) {
                             val source = if (pkg == "com.eg.android.AlipayGphone") "支付宝" else "微信"
-                            when (val res = com.qianjiassistant.app.core.PaymentRecognitionEngine.analyze(source, snap, System.currentTimeMillis(), isScrollEvent = false, candidate = null)) {
+                            val useNewWechat = source == "微信" || com.qianjiassistant.app.service.SimGate.virtualPackage == "com.tencent.mm"
+                            val resObj = if (useNewWechat) {
+                                com.qianjiassistant.app.core.wechat.WechatBillRecognizer.parse(snap, System.currentTimeMillis(), store.settings.value)
+                            } else {
+                                com.qianjiassistant.app.core.PaymentRecognitionEngine.analyze(source, snap, System.currentTimeMillis(), isScrollEvent = false, candidate = null)
+                            }
+                            when (val res = resObj) {
                                 is com.qianjiassistant.app.core.PageRecognition.Parsed -> {
                                     out.put("outcome", "Parsed").put("pageType", res.pageType.name)
                                         .put("merchant", res.payment.merchant).put("amountCents", res.payment.amountCents)
@@ -50,6 +56,7 @@ class DebugCommandReceiver : BroadcastReceiver() {
                                         .put("orderNoLen", res.payment.orderNo?.length ?: 0)
                                 }
                                 is com.qianjiassistant.app.core.PageRecognition.Rejected -> out.put("outcome", "Rejected").put("reason", res.reason).put("preM", res.prefillMerchant ?: "")
+                                is com.qianjiassistant.app.core.PageRecognition.SilentSkip -> out.put("outcome", "SilentSkip").put("reason", res.reason)
                                 else -> out.put("outcome", res.toString())
                             }
                         }
@@ -104,6 +111,67 @@ class DebugCommandReceiver : BroadcastReceiver() {
             }
             "set_direct_submit" -> {
                 store.updateSettings { it.copy(directSubmit = intent.getBooleanExtra("value", false)) }
+            }
+            "set_shopping_settings" -> {
+                store.updateSettings { s ->
+                    s.copy(
+                        enablePddOrderDetail = if (intent.hasExtra("pdd")) intent.getBooleanExtra("pdd", false) else s.enablePddOrderDetail,
+                        enableJdOrderDetail = if (intent.hasExtra("jd")) intent.getBooleanExtra("jd", false) else s.enableJdOrderDetail,
+                        enableTbOrderDetail = if (intent.hasExtra("tb")) intent.getBooleanExtra("tb", false) else s.enableTbOrderDetail,
+                        enableVipOrderDetail = if (intent.hasExtra("vip")) intent.getBooleanExtra("vip", false) else s.enableVipOrderDetail,
+                        shoppingAlwaysShowConfirm = if (intent.hasExtra("always_confirm")) intent.getBooleanExtra("always_confirm", false) else s.shoppingAlwaysShowConfirm,
+                        serviceEnabled = if (intent.hasExtra("service_enabled")) intent.getBooleanExtra("service_enabled", true) else s.serviceEnabled,
+                    )
+                }
+            }
+            "clear_shopping_state" -> {
+                com.qianjiassistant.app.data.ShoppingHistoryStore.get(context).clear()
+                QianjiAccessibilityService.clearShoppingShortCooldowns()
+                ConfirmOverlayManager.dismiss()
+                com.qianjiassistant.app.service.ShoppingNotePrompt.dismiss()
+                OcrFallbackPrompt.dismiss()
+                val removeAll = intent.getBooleanExtra("clear_records", true)
+                if (removeAll) {
+                    store.records.value.toList().forEach { store.removeRecord(it.id) }
+                }
+            }
+            "set_wx_sub_switches" -> {
+                store.updateSettings { s ->
+                    s.copy(
+                        enableWechatIncomeDetail = if (intent.hasExtra("income")) intent.getBooleanExtra("income", false) else s.enableWechatIncomeDetail,
+                        enableWechatRedPacketTransfer = if (intent.hasExtra("red")) intent.getBooleanExtra("red", false) else s.enableWechatRedPacketTransfer,
+                        enableWechatWalletFlow = if (intent.hasExtra("wallet")) intent.getBooleanExtra("wallet", false) else s.enableWechatWalletFlow,
+                    )
+                }
+            }
+            "clear_local_records_all" -> {
+                store.records.value.toList().forEach { store.removeRecord(it.id) }
+            }
+            "create_seed_record" -> {
+                val seed = com.qianjiassistant.app.core.BillRecord(
+                    id = java.util.UUID.randomUUID().toString(),
+                    dedupKey = "seed-" + System.currentTimeMillis() + "-" + intent.getLongExtra("amountCents", 3870L),
+                    source = intent.getStringExtra("source") ?: "微信",
+                    type = com.qianjiassistant.app.core.BillType.EXPENSE,
+                    amountCents = intent.getLongExtra("amountCents", 3870L),
+                    merchant = intent.getStringExtra("merchant") ?: "测试商家",
+                    payMethod = "零钱",
+                    remark = intent.getStringExtra("remark") ?: "原始备注",
+                    orderNo = null,
+                    timeMillis = System.currentTimeMillis(),
+                    status = if (intent.getStringExtra("status") == "SUBMITTED") com.qianjiassistant.app.core.RecordStatus.SUBMITTED else com.qianjiassistant.app.core.RecordStatus.PENDING,
+                    categoryPath = null,
+                    accountName = "微信",
+                    accountName2 = null,
+                    bookName = store.settings.value.defaultBook,
+                    tags = "",
+                    useCategoryPicker = false,
+                    updatedAt = System.currentTimeMillis(),
+                )
+                store.addRecord(seed)
+                if (intent.getStringExtra("status") == "SUBMITTED") {
+                    store.updateRecord(seed.id) { r -> r.copy(status = com.qianjiassistant.app.core.RecordStatus.SUBMITTED) }
+                }
             }
             "demo_review_preview" -> {
                 val existingCats = store.categories.value

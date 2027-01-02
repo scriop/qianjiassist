@@ -185,8 +185,16 @@ object ConfirmOverlayManager {
 
     fun isShowing(): Boolean = activeDialog != null
 
-    fun show(service: QianjiAccessibilityService, recordId: String, onClosedByUser: (() -> Unit)? = null, onIgnored: (() -> Unit)? = null) {
-        openOverlay(service, recordId, defaultSourceForRecord(service, recordId), onClosedByUser = onClosedByUser, onIgnored = onIgnored)
+    fun isDialogShowing(): Boolean = activeDialog != null && !cleanedUp && (sheetShowMutable?.value == true)
+
+    fun show(
+        service: QianjiAccessibilityService,
+        recordId: String,
+        onClosedByUser: (() -> Unit)? = null,
+        onIgnored: (() -> Unit)? = null,
+        onFirstDrawMs: ((Long) -> Unit)? = null,
+    ) {
+        openOverlay(service, recordId, defaultSourceForRecord(service, recordId), onClosedByUser = onClosedByUser, onIgnored = onIgnored, onFirstDrawMs = onFirstDrawMs)
     }
 
     private fun defaultSourceForRecord(service: QianjiAccessibilityService, recordId: String): String {
@@ -202,7 +210,7 @@ object ConfirmOverlayManager {
         openOverlay(service, null, sourceLabel, prefillMerchant = prefillMerchant, prefillAmountCents = prefillAmountCents)
     }
 
-    private fun teardownNow(ignore: Boolean) {
+    private fun teardownNow(ignore: Boolean, runHooks: Boolean = true) {
         if (cleanedUp && activeDialog == null) return
         cleanedUp = true
         val d = activeDialog
@@ -231,8 +239,10 @@ object ConfirmOverlayManager {
         val ch = currentCloseHook
         currentIgnoreHook = null
         currentCloseHook = null
-        if (ignore) ih?.invoke()
-        ch?.invoke()
+        if (runHooks) {
+            if (ignore) ih?.invoke()
+            ch?.invoke()
+        }
     }
 
     private fun openOverlay(
@@ -243,9 +253,11 @@ object ConfirmOverlayManager {
         prefillAmountCents: Long? = null,
         onClosedByUser: (() -> Unit)? = null,
         onIgnored: (() -> Unit)? = null,
+        onFirstDrawMs: ((Long) -> Unit)? = null,
     ) {
+        val openInvokedAtMs = System.currentTimeMillis()
         mainHandler.post {
-            teardownNow(ignore = false)
+            teardownNow(ignore = false, runHooks = false)
             cleanedUp = false
             ignoreOnClose = false
             openSeq += 1L
@@ -253,6 +265,7 @@ object ConfirmOverlayManager {
             currentIgnoreHook = onIgnored
             OcrFallbackPrompt.dismiss()
             WeChatAssistPill.dismiss()
+            ShoppingNotePrompt.dismiss()
             val store = LocalStore.get(service)
             val record = recordId?.let { id -> store.records.value.firstOrNull { it.id == id && it.status == RecordStatus.PENDING } }
             val settings = store.settings.value
@@ -288,10 +301,12 @@ object ConfirmOverlayManager {
                 w.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
                 w.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
                 w.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
+                w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
             }
+            val dialogSeq = openSeq
             dialog.setOnDismissListener {
-                // If dismissed externally without sheet animation, ensure cleanup & hooks once.
-                if (!cleanedUp) teardownNow(ignore = ignoreOnClose)
+                // If dismissed externally without sheet animation, ensure cleanup & hooks once (only current dialog).
+                if (!cleanedUp && openSeq == dialogSeq && activeDialog === dialog) teardownNow(ignore = ignoreOnClose)
             }
 
             val composeView = androidx.compose.ui.platform.ComposeView(winCtx).apply {
@@ -334,9 +349,14 @@ object ConfirmOverlayManager {
                                     onDismissRequest = { sheetShow.value = false },
                                     backdrop = null,
                                     insideMargin = androidx.compose.ui.unit.DpSize(0.dp, 0.dp),
+                                    defaultWindowInsetsPadding = false,
                                     enableWindowDim = true,
                                     onDismissFinished = {
-                                        mainHandler.post { teardownNow(ignore = ignoreOnClose) }
+                                        mainHandler.post {
+                                            if (openSeq == dialogSeq && activeDialog === dialog && !cleanedUp) {
+                                                teardownNow(ignore = ignoreOnClose)
+                                            }
+                                        }
                                     },
                                 ) { _ ->
                                     ConfirmPanelContent(
@@ -381,6 +401,30 @@ object ConfirmOverlayManager {
                 dialog.setContentView(composeView)
                 lifecycleOwner.attachTo(composeView)
                 dialog.show()
+                if (onFirstDrawMs != null) {
+                    composeView.post {
+                        val drawnOnce = java.util.concurrent.atomic.AtomicBoolean(false)
+                        val targetView: android.view.View = if (composeView.viewTreeObserver.isAlive) composeView else (dialog.window?.decorView ?: composeView)
+                        val listener = object : android.view.ViewTreeObserver.OnDrawListener {
+                            override fun onDraw() {
+                                if (drawnOnce.compareAndSet(false, true)) {
+                                    try {
+                                        targetView.viewTreeObserver.removeOnDrawListener(this)
+                                    } catch (_: Exception) {
+                                    }
+                                    try {
+                                        onFirstDrawMs.invoke(System.currentTimeMillis() - openInvokedAtMs)
+                                    } catch (_: Exception) {
+                                    }
+                                }
+                            }
+                        }
+                        try {
+                            targetView.viewTreeObserver.addOnDrawListener(listener)
+                        } catch (_: Exception) {
+                        }
+                    }
+                }
                 if (android.os.Build.VERSION.SDK_INT >= 33) {
                     dialog.window?.let { w ->
                         val cb = android.window.OnBackInvokedCallback { sheetShowMutable?.value = false }

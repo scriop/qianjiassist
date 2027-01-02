@@ -23,4 +23,5 @@ fun BillRecord.toDraft(
     accountName2 = account2Override,
     showResult = true,
     tags = tagsOverride,
+    couponCents = this.couponCents,
 )

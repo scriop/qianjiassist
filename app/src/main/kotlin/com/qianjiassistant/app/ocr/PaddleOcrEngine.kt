@@ -26,6 +26,22 @@ data class OcrEngineRun(
     val coldLoadNativeHeapMb: Float,
 )
 
+data class OcrRunOptions(
+    val limitMinSide: Int = PaddleOcrEngine.DET_LIMIT_MIN_SIDE,
+    val maxLongSide: Int = PaddleOcrEngine.DET_MAX_LONG_SIDE,
+    val mergeHorizontal: Boolean = false,
+    val maxBoxes: Int = 180,
+    val enableCls: Boolean = false,
+    val decodeFullTimeSteps: Boolean = false,
+)
+
+data class OcrStageTimings(
+    val preMs: Long = 0L,
+    val detMs: Long = 0L,
+    val clsMs: Long = 0L,
+    val recMs: Long = 0L,
+)
+
 class PaddleOcrEngine private constructor(private val appContext: Context) {
     private val env: OrtEnvironment = OrtEnvironment.getEnvironment()
     private val detSession: OrtSession
@@ -36,6 +52,10 @@ class PaddleOcrEngine private constructor(private val appContext: Context) {
     val coldLoadNativeHeapMb: Float
 
     private val runLock = Any()
+
+    @Volatile
+    var lastStageTimings: OcrStageTimings = OcrStageTimings()
+        private set
 
     init {
         val nativeBefore = Debug.getNativeHeapAllocatedSize()
@@ -55,7 +75,7 @@ class PaddleOcrEngine private constructor(private val appContext: Context) {
             recSession = env.createSession(recBytes, opts)
             val keys = appContext.assets.open("ocr/keys.txt").bufferedReader(Charsets.UTF_8).use { it.readLines() }
             characters = listOf("blank") + keys + " "
-            require(keys.size + 2 == 6625) { "OCR dictionary mismatch: ${keys.size}" }
+            require(keys.isNotEmpty()) { "OCR dictionary is empty" }
             coldLoadMs = SystemClock.elapsedRealtime() - t0
             coldLoadNativeHeapMb = (Debug.getNativeHeapAllocatedSize() - nativeBefore) / (1024f * 1024f)
         } finally {
@@ -63,14 +83,21 @@ class PaddleOcrEngine private constructor(private val appContext: Context) {
         }
     }
 
-    fun recognize(input: Bitmap): OcrEngineRun {
+    fun recognize(
+        input: Bitmap,
+        options: OcrRunOptions = OcrRunOptions(),
+        cancelCheck: (() -> Boolean)? = null,
+    ): OcrEngineRun {
         synchronized(runLock) {
             val startMs = SystemClock.elapsedRealtime()
-            val scaledInput = prepareDetBitmap(input)
+            val scaledInput = prepareDetBitmap(input, options)
             val detInputW = scaledInput.width
             val detInputH = scaledInput.height
             try {
                 val detFloats = bitmapToNchw(scaledInput)
+                val preMs = SystemClock.elapsedRealtime() - startMs
+                checkCancelled(cancelCheck)
+                val detStartMs = SystemClock.elapsedRealtime()
                 val probMap: FloatArray
                 val outH: Int
                 val outW: Int
@@ -86,16 +113,22 @@ class PaddleOcrEngine private constructor(private val appContext: Context) {
                         fb.get(probMap)
                     }
                 }
+                val detMs = SystemClock.elapsedRealtime() - detStartMs
 
-                val boxes = DbPostProcessor.detect(probMap, outW, outH, input.width, input.height)
+                val boxes = DbPostProcessor.detect(
+                    probMap, outW, outH, input.width, input.height,
+                    mergeHorizontal = options.mergeHorizontal, maxBoxes = options.maxBoxes,
+                )
+                checkCancelled(cancelCheck)
                 if (boxes.isEmpty()) {
+                    lastStageTimings = OcrStageTimings(preMs, detMs, 0L, 0L)
                     return OcrEngineRun(emptyList(), SystemClock.elapsedRealtime() - startMs, coldLoadMs, coldLoadNativeHeapMb)
                 }
 
                 val crops = ArrayList<Bitmap>()
                 try {
                     for (box in boxes) {
-                        val padV = (box.b - box.t) / 10
+                        val padV = if (options.mergeHorizontal) (box.b - box.t) / 10 else (box.b - box.t) / 16
                         val padH = (box.r - box.l) / 25
                         val l = (box.l - padH).coerceIn(0, (input.width - 2).coerceAtLeast(0))
                         val t = (box.t - padV).coerceIn(0, (input.height - 2).coerceAtLeast(0))
@@ -104,8 +137,13 @@ class PaddleOcrEngine private constructor(private val appContext: Context) {
                         crops.add(Bitmap.createBitmap(input, l, t, r - l, b - t))
                     }
 
-                    val oriented = classifyOrientation(crops)
-                    val recognized = recognizeBatch(oriented)
+                    val clsStartMs = SystemClock.elapsedRealtime()
+                    val oriented = if (options.enableCls) classifyOrientation(crops, cancelCheck) else crops
+                    val clsMs = if (options.enableCls) SystemClock.elapsedRealtime() - clsStartMs else 0L
+                    val recStartMs = SystemClock.elapsedRealtime()
+                    val recognized = recognizeBatch(oriented, options.decodeFullTimeSteps, cancelCheck)
+                    val recMs = SystemClock.elapsedRealtime() - recStartMs
+                    lastStageTimings = OcrStageTimings(preMs, detMs, clsMs, recMs)
                     val spans = ArrayList<OcrSpan>()
                     for (i in boxes.indices) {
                         val (text, conf) = recognized[i]
@@ -125,8 +163,8 @@ class PaddleOcrEngine private constructor(private val appContext: Context) {
         }
     }
 
-    private fun prepareDetBitmap(src: Bitmap): Bitmap {
-        val (tw, th) = OcrPreprocess.detTargetSize(src.width, src.height, limitMinSide = 640, maxLongSide = 1024)
+    private fun prepareDetBitmap(src: Bitmap, options: OcrRunOptions): Bitmap {
+        val (tw, th) = OcrPreprocess.detTargetSize(src.width, src.height, limitMinSide = options.limitMinSide, maxLongSide = options.maxLongSide)
         val argb = Bitmap.createBitmap(tw, th, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(argb)
         canvas.drawColor(Color.WHITE)
@@ -154,7 +192,7 @@ class PaddleOcrEngine private constructor(private val appContext: Context) {
         return out
     }
 
-    private fun classifyOrientation(crops: MutableList<Bitmap>): List<Bitmap> {
+    private fun classifyOrientation(crops: MutableList<Bitmap>, cancelCheck: (() -> Boolean)? = null): List<Bitmap> {
         val baseH = 48
         val baseW = 192
         val result = ArrayList(crops)
@@ -163,6 +201,7 @@ class PaddleOcrEngine private constructor(private val appContext: Context) {
         val tempResized = ArrayList<Bitmap>()
         try {
             while (i < result.size) {
+                checkCancelled(cancelCheck)
                 val end = minOf(i + batchSize, result.size)
                 var maxRatio = baseW.toFloat() / baseH
                 for (k in i until end) {
@@ -222,14 +261,20 @@ class PaddleOcrEngine private constructor(private val appContext: Context) {
         return result
     }
 
-    private fun recognizeBatch(images: List<Bitmap>): List<Pair<String, Float>> {
+    private fun recognizeBatch(
+        images: List<Bitmap>,
+        decodeFullTimeSteps: Boolean = false,
+        cancelCheck: (() -> Boolean)? = null,
+    ): List<Pair<String, Float>> {
         val baseH = 48
         val baseW = 320
         val out = arrayOfNulls<Pair<String, Float>>(images.size).toMutableList()
         val sortedIndices = images.indices.sortedBy { images[it].width.toFloat() / images[it].height.coerceAtLeast(1) }
         val batchSize = 6
+        var checkedClasses = false
         var i = 0
         while (i < sortedIndices.size) {
+            checkCancelled(cancelCheck)
             val end = minOf(i + batchSize, sortedIndices.size)
             val batchIdxs = sortedIndices.subList(i, end)
             var maxRatio = baseW.toFloat() / baseH
@@ -239,6 +284,7 @@ class PaddleOcrEngine private constructor(private val appContext: Context) {
             }
             val imgW = (baseH * maxRatio).toInt().coerceAtLeast(baseW)
             val count = batchIdxs.size
+            val rws = IntArray(count)
             val batchArr = FloatArray(count * 3 * baseH * imgW)
             val plane = baseH * imgW
             val scaledList = ArrayList<Bitmap>(count)
@@ -247,18 +293,20 @@ class PaddleOcrEngine private constructor(private val appContext: Context) {
                     val bmp = images[batchIdxs[j]]
                     val ratio = bmp.width.toFloat() / bmp.height.coerceAtLeast(1)
                     val rw = minOf(imgW, ceil(baseH * ratio).toInt()).coerceAtLeast(1)
+                    rws[j] = rw
                     val scaled = Bitmap.createScaledBitmap(bmp, rw, baseH, true)
                     scaledList.add(scaled)
                     val px = IntArray(rw * baseH)
                     scaled.getPixels(px, 0, rw, 0, 0, rw, baseH)
                     val baseOffset = j * 3 * plane
                     for (y in 0 until baseH) {
+                        var idx = baseOffset + y * imgW
                         for (x in 0 until rw) {
                             val p = px[y * rw + x]
-                            val idx = baseOffset + y * imgW + x
                             batchArr[idx] = (((p shr 16) and 0xFF) / 255f - 0.5f) / 0.5f
                             batchArr[plane + idx] = (((p shr 8) and 0xFF) / 255f - 0.5f) / 0.5f
                             batchArr[2 * plane + idx] = ((p and 0xFF) / 255f - 0.5f) / 0.5f
+                            idx++
                         }
                     }
                 }
@@ -269,11 +317,19 @@ class PaddleOcrEngine private constructor(private val appContext: Context) {
                         val shape = (ot.info as TensorInfo).shape
                         val timeSteps = shape[1].toInt()
                         val numClasses = shape[2].toInt()
+                        if (!checkedClasses) {
+                            check(numClasses == characters.size) {
+                                "OCR rec classes=$numClasses mismatch dictionary=${characters.size}"
+                            }
+                            checkedClasses = true
+                        }
                         val fb = ot.floatBuffer
                         val probs = FloatArray(fb.remaining())
                         fb.get(probs)
                         for (j in 0 until count) {
-                            out[batchIdxs[j]] = CtcDecoder.decode(probs, j, timeSteps, numClasses, characters)
+                            val validSteps = if (decodeFullTimeSteps) timeSteps
+                            else ceil(rws[j].toDouble() * timeSteps / imgW.toDouble()).toInt().coerceIn(1, timeSteps)
+                            out[batchIdxs[j]] = CtcDecoder.decode(probs, j, timeSteps, numClasses, characters, validSteps)
                         }
                     }
                 }
@@ -285,6 +341,10 @@ class PaddleOcrEngine private constructor(private val appContext: Context) {
         return out.map { it ?: Pair("", 0f) }
     }
 
+    private fun checkCancelled(cancelCheck: (() -> Boolean)?) {
+        if (cancelCheck?.invoke() == true) throw java.util.concurrent.CancellationException("ocr_cancelled")
+    }
+
     private fun directFloatBuffer(arr: FloatArray) = java.nio.ByteBuffer
         .allocateDirect(arr.size * 4)
         .order(ByteOrder.nativeOrder())
@@ -292,6 +352,9 @@ class PaddleOcrEngine private constructor(private val appContext: Context) {
         .apply { put(arr); position(0) }
 
     companion object {
+        const val DET_MAX_LONG_SIDE = 2048
+        const val DET_LIMIT_MIN_SIDE = 900
+
         @Volatile
         private var cached: PaddleOcrEngine? = null
 

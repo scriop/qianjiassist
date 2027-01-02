@@ -1,0 +1,317 @@
+{
+  "sample": "vip_pos_coat",
+  "platform": "vip",
+  "width": 1440,
+  "height": 3200,
+  "orderNoMasked": "202702029906260",
+  "nodes": [
+    {
+      "text": "19:44 @",
+      "left": 99,
+      "top": 65,
+      "right": 315,
+      "bottom": 112
+    },
+    {
+      "text": "V",
+      "left": 1173,
+      "top": 196,
+      "right": 1253,
+      "bottom": 256
+    },
+    {
+      "text": "已签收",
+      "left": 613,
+      "top": 221,
+      "right": 829,
+      "bottom": 287
+    },
+    {
+      "text": "分享",
+      "left": 1170,
+      "top": 278,
+      "right": 1253,
+      "bottom": 321
+    },
+    {
+      "text": "100%正品丨官方自营·中国人保承保",
+      "left": 80,
+      "top": 584,
+      "right": 961,
+      "bottom": 628
+    },
+    {
+      "text": "唯品会自营",
+      "left": 83,
+      "top": 718,
+      "right": 372,
+      "bottom": 768
+    },
+    {
+      "text": "鸭鸭【爆款毛领&90鸭绒..：优惠后￥293",
+      "left": 427,
+      "top": 840,
+      "right": 1366,
+      "bottom": 884
+    },
+    {
+      "text": "屏实保线服",
+      "left": 86,
+      "top": 856,
+      "right": 167,
+      "bottom": 900
+    },
+    {
+      "text": "￥299",
+      "left": 1269,
+      "top": 906,
+      "right": 1369,
+      "bottom": 943
+    },
+    {
+      "text": "青色；180",
+      "left": 424,
+      "top": 918,
+      "right": 646,
+      "bottom": 962
+    },
+    {
+      "text": "X1",
+      "left": 1308,
+      "top": 959,
+      "right": 1372,
+      "bottom": 996
+    },
+    {
+      "text": "【安心购[7天无理由退换】293颗唯爱心>]",
+      "left": 437,
+      "top": 1046,
+      "right": 1147,
+      "bottom": 1081
+    },
+    {
+      "text": "海澜之家雅黑时尚通勤男..：优惠后￥254",
+      "left": 427,
+      "top": 1209,
+      "right": 1366,
+      "bottom": 1253
+    },
+    {
+      "text": "￥259",
+      "left": 1276,
+      "top": 1275,
+      "right": 1366,
+      "bottom": 1309
+    },
+    {
+      "text": "黑色加绒款；43",
+      "left": 427,
+      "top": 1287,
+      "right": 771,
+      "bottom": 1331
+    },
+    {
+      "text": "x1",
+      "left": 1308,
+      "top": 1328,
+      "right": 1369,
+      "bottom": 1365
+    },
+    {
+      "text": "安心购7天无理由退换",
+      "left": 440,
+      "top": 1412,
+      "right": 858,
+      "bottom": 1446
+    },
+    {
+      "text": "换」供应商质保",
+      "left": 835,
+      "top": 1415,
+      "right": 1080,
+      "bottom": 1450
+    },
+    {
+      "text": "254颗唯爱心〉",
+      "left": 440,
+      "top": 1487,
+      "right": 707,
+      "bottom": 1521
+    },
+    {
+      "text": "实付",
+      "left": 70,
+      "top": 1603,
+      "right": 186,
+      "bottom": 1653
+    },
+    {
+      "text": "（共减￥11）￥547",
+      "left": 1015,
+      "top": 1609,
+      "right": 1362,
+      "bottom": 1653
+    },
+    {
+      "text": "202702029906260",
+      "left": 835,
+      "top": 1737,
+      "right": 1366,
+      "bottom": 1778
+    },
+    {
+      "text": "订单编号",
+      "left": 80,
+      "top": 1740,
+      "right": 546,
+      "bottom": 1775
+    },
+    {
+      "text": "超级VIP丨超级VIP本单已为你节省￥11.00",
+      "left": 61,
+      "top": 1868,
+      "right": 957,
+      "bottom": 1915
+    },
+    {
+      "text": ">",
+      "left": 1327,
+      "top": 1875,
+      "right": 1378,
+      "bottom": 1912
+    },
+    {
+      "text": "安心购服务",
+      "left": 73,
+      "top": 2037,
+      "right": 363,
+      "bottom": 2087
+    },
+    {
+      "text": "含15天质量无忧等服务〉",
+      "left": 861,
+      "top": 2037,
+      "right": 1353,
+      "bottom": 2081
+    },
+    {
+      "text": "10天价保（27-01-09 24时前可申请）",
+      "left": 122,
+      "top": 2187,
+      "right": 922,
+      "bottom": 2234
+    },
+    {
+      "text": "生效中>",
+      "left": 1137,
+      "top": 2187,
+      "right": 1317,
+      "bottom": 2234
+    },
+    {
+      "text": "基于本单体验，您愿意推荐好友使用唯品会吗？",
+      "left": 77,
+      "top": 2428,
+      "right": 1317,
+      "bottom": 2484
+    },
+    {
+      "text": "非常不愿意",
+      "left": 173,
+      "top": 2556,
+      "right": 408,
+      "bottom": 2603
+    },
+    {
+      "text": "非常愿意",
+      "left": 1076,
+      "top": 2556,
+      "right": 1276,
+      "bottom": 2603
+    },
+    {
+      "text": "10",
+      "left": 1276,
+      "top": 2693,
+      "right": 1330,
+      "bottom": 2734
+    },
+    {
+      "text": "C",
+      "left": 125,
+      "top": 2696,
+      "right": 144,
+      "bottom": 2725
+    },
+    {
+      "text": "2",
+      "left": 356,
+      "top": 2696,
+      "right": 376,
+      "bottom": 2725
+    },
+    {
+      "text": "3",
+      "left": 472,
+      "top": 2696,
+      "right": 491,
+      "bottom": 2721
+    },
+    {
+      "text": "5",
+      "left": 707,
+      "top": 2696,
+      "right": 726,
+      "bottom": 2721
+    },
+    {
+      "text": "6",
+      "left": 822,
+      "top": 2696,
+      "right": 851,
+      "bottom": 2725
+    },
+    {
+      "text": "7",
+      "left": 938,
+      "top": 2696,
+      "right": 967,
+      "bottom": 2725
+    },
+    {
+      "text": "8",
+      "left": 1054,
+      "top": 2696,
+      "right": 1086,
+      "bottom": 2728
+    },
+    {
+      "text": "9",
+      "left": 1173,
+      "top": 2696,
+      "right": 1202,
+      "bottom": 2725
+    },
+    {
+      "text": "V",
+      "left": 48,
+      "top": 2950,
+      "right": 122,
+      "bottom": 2996
+    },
+    {
+      "text": "评价",
+      "left": 900,
+      "top": 2975,
+      "right": 1025,
+      "bottom": 3034
+    },
+    {
+      "text": "删除订单",
+      "left": 556,
+      "top": 2978,
+      "right": 781,
+      "bottom": 3031
+    }
+  ]
+}

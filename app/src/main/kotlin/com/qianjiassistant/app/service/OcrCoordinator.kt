@@ -177,7 +177,7 @@ object OcrCoordinator {
                         break
                     }
                     val st = store.settings.value
-                    if (!st.wechatOcrFallbackEnabled || !st.serviceEnabled || !st.autoRecognize ||
+                    if (!st.wechatOcrFallbackEnabled || !st.serviceEnabled ||
                         com.qianjiassistant.app.core.BillTriggerValidator.isNonPaymentWeChatActivity(autoActivityClass)
                     ) {
                         autoDirty.set(false)

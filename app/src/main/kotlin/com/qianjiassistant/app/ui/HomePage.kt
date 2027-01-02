@@ -46,6 +46,7 @@ import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -59,6 +60,7 @@ fun HomePage(
     bottomContentPadding: Dp = 96.dp,
     onRequestNotificationPermission: () -> Unit,
     onManualAdd: () -> Unit,
+    onOpenListeningApps: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scrollBehavior = MiuixScrollBehavior()
@@ -85,8 +87,21 @@ fun HomePage(
             !overlayGranted && !notificationGranted -> "核心识别正常；悬浮窗与通知补充权限未全部开启"
             !overlayGranted -> "核心识别正常；悬浮窗补充权限未开启"
             !notificationGranted -> "核心识别正常；通知补充权限未开启"
-            else -> "正在监听下方已启用的支付应用"
+            else -> "正在监听已勾选的应用"
         }
+    }
+    val listeningNames = listOfNotNull(
+        "微信支付".takeIf { settings.enableWechat },
+        "支付宝".takeIf { settings.enableAlipay },
+        "拼多多".takeIf { settings.enablePddOrderDetail },
+        "京东".takeIf { settings.enableJdOrderDetail },
+        "淘宝".takeIf { settings.enableTbOrderDetail },
+        "唯品会".takeIf { settings.enableVipOrderDetail },
+    )
+    val listeningSummary = if (listeningNames.isNotEmpty()) {
+        "已开启：" + listeningNames.joinToString("、")
+    } else {
+        "未开启任何监听应用，点击前往开启"
     }
     val runStatusColor = when (runState) {
         ServiceRunState.RUNNING -> MiuixTheme.colorScheme.primary
@@ -98,7 +113,6 @@ fun HomePage(
         computeTodayOverview(records)
     }
 
-    val hasPermissionIssue = !accessibilityGranted || (accessibilityGranted && !serviceConnected) || !overlayGranted || !notificationGranted
 
     Scaffold(
         containerColor = MiuixTheme.colorScheme.surface,
@@ -140,7 +154,7 @@ fun HomePage(
                     SwitchPreference(
                         insideMargin = CompactRowMargin,
                         title = "自动识别服务",
-                        summary = if (settings.serviceEnabled) "开启后监听下方已启用的支付应用" else "已暂停识别新的支付页面（保留监听应用设置）",
+                        summary = if (settings.serviceEnabled) "开启后监听已勾选的应用" else "已暂停识别新的支付页面（保留监听应用设置）",
                         checked = settings.serviceEnabled,
                         onCheckedChange = { store.updateSettings { s -> s.copy(serviceEnabled = it) } },
                     )
@@ -148,14 +162,96 @@ fun HomePage(
                         insideMargin = CompactRowMargin,
                         title = "运行状态",
                         summary = runSummary,
-                        endActions = {
-                            Text(
-                                text = runState.label,
-                                style = MiuixTheme.textStyles.body2,
-                                fontWeight = FontWeight.Medium,
-                                color = runStatusColor,
-                            )
+                        onClick = when {
+                            !accessibilityGranted || (accessibilityGranted && !serviceConnected) -> ({
+                                try {
+                                    context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                                } catch (_: Exception) {
+                                    store.emitMessage("无法打开系统无障碍设置")
+                                }
+                            })
+                            !overlayGranted -> ({
+                                try {
+                                    context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${context.packageName}".toUri()))
+                                } catch (_: Exception) {
+                                    try { context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)) } catch (_: Exception) { store.emitMessage("无法打开悬浮窗权限设置") }
+                                }
+                            })
+                            !notificationGranted -> ({
+                                if (android.os.Build.VERSION.SDK_INT >= 33) {
+                                    onRequestNotificationPermission()
+                                } else {
+                                    try {
+                                        context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+                                    } catch (_: Exception) { store.emitMessage("请前往系统应用通知设置开启通知权限") }
+                                }
+                            })
+                            else -> null
                         },
+                        endActions = {
+                            when {
+                                !accessibilityGranted || (accessibilityGranted && !serviceConnected) -> Text(
+                                    "去开启",
+                                    color = MiuixTheme.colorScheme.error,
+                                    style = MiuixTheme.textStyles.body2,
+                                    fontWeight = FontWeight.Medium,
+                                )
+                                else -> Text(
+                                    text = runState.label,
+                                    style = MiuixTheme.textStyles.body2,
+                                    fontWeight = FontWeight.Medium,
+                                    color = runStatusColor,
+                                )
+                            }
+                        },
+                    )
+                    if (!overlayGranted) {
+                        BasicComponent(
+                            title = "悬浮窗权限",
+                            summary = "补充能力：用于外部悬浮确认面板",
+                            endActions = {
+                                Text("去开启", color = MiuixTheme.colorScheme.error, style = MiuixTheme.textStyles.body2, fontWeight = FontWeight.Medium)
+                            },
+                            insideMargin = CompactRowMargin,
+                            onClick = {
+                                try {
+                                    context.startActivity(
+                                        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${context.packageName}".toUri()),
+                                    )
+                                } catch (_: Exception) {
+                                    context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
+                                }
+                            },
+                        )
+                    }
+                    if (!notificationGranted) {
+                        BasicComponent(
+                            title = "通知权限",
+                            summary = "补充能力：用于未悬浮时的兜底提醒",
+                            endActions = {
+                                Text("去开启", color = MiuixTheme.colorScheme.error, style = MiuixTheme.textStyles.body2, fontWeight = FontWeight.Medium)
+                            },
+                            insideMargin = CompactRowMargin,
+                            onClick = {
+                                if (android.os.Build.VERSION.SDK_INT >= 33 && !notificationGranted) {
+                                    onRequestNotificationPermission()
+                                } else {
+                                    try {
+                                        context.startActivity(
+                                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                                        )
+                                    } catch (_: Exception) {
+                                        store.emitMessage("请前往系统应用通知设置开启通知权限")
+                                    }
+                                }
+                            },
+                        )
+                    }
+                    ArrowPreference(
+                        title = "监听应用与来源",
+                        summary = listeningSummary,
+                        insideMargin = CompactRowMargin,
+                        onClick = onOpenListeningApps,
                     )
                 }
             }
@@ -185,118 +281,6 @@ fun HomePage(
                 }
             }
 
-            item(key = "title_listening") { SmallTitle(text = "正在监听") }
-            item(key = "card_listening") {
-                Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 12.dp)) {
-                    SwitchPreference(
-                        insideMargin = CompactRowMargin,
-                        title = "微信支付",
-                        summary = "识别微信支付成功页与已支持的交易详情支出",
-                        checked = settings.enableWechat,
-                        enabled = settings.serviceEnabled,
-                        onCheckedChange = { store.updateSettings { s -> s.copy(enableWechat = it) } },
-                    )
-                    SwitchPreference(
-                        insideMargin = CompactRowMargin,
-                        title = "支付宝支付",
-                        summary = "识别支付宝支付成功页与已完成账单详情支出",
-                        checked = settings.enableAlipay,
-                        enabled = settings.serviceEnabled,
-                        onCheckedChange = { store.updateSettings { s -> s.copy(enableAlipay = it) } },
-                    )
-                    if (!settings.serviceEnabled) {
-                        Text(
-                            text = "总开关关闭期间暂停监听，重新开启后自动恢复原开关设置。",
-                            style = MiuixTheme.textStyles.footnote1,
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                            modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 10.dp),
-                        )
-                    }
-                }
-            }
-
-            if (hasPermissionIssue) {
-                item(key = "title_perm_fix") { SmallTitle(text = "权限异常与修复") }
-                item(key = "card_perm_fix") {
-                    Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 12.dp)) {
-                        if (!accessibilityGranted) {
-                            BasicComponent(
-                                insideMargin = CompactRowMargin,
-                                title = "开启无障碍服务",
-                                summary = "未授权无障碍将无法读取支付页与账单详情，自动识别无法运行。点击前往系统无障碍设置开启本助手。",
-                                onClick = {
-                                    try {
-                                        context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                                    } catch (_: Exception) {
-                                        store.emitMessage("无法打开系统无障碍设置")
-                                    }
-                                },
-                                endActions = {
-                                    Text("去开启", color = MiuixTheme.colorScheme.primary, style = MiuixTheme.textStyles.subtitle)
-                                },
-                            )
-                        } else if (!serviceConnected) {
-                            BasicComponent(
-                                insideMargin = CompactRowMargin,
-                                title = "重新连接无障碍服务",
-                                summary = "无障碍已授权但服务未连接，自动识别可能暂停。点击前往系统无障碍设置，将本助手开关关闭后重新开启。",
-                                onClick = {
-                                    try {
-                                        context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                                    } catch (_: Exception) {
-                                        store.emitMessage("无法打开系统无障碍设置")
-                                    }
-                                },
-                                endActions = {
-                                    Text("去修复", color = MiuixTheme.colorScheme.primary, style = MiuixTheme.textStyles.subtitle)
-                                },
-                            )
-                        }
-                        if (!overlayGranted) {
-                            BasicComponent(
-                                insideMargin = CompactRowMargin,
-                                title = "开启悬浮窗权限（补充能力）",
-                                summary = "缺失不影响无障碍读取账单，但部分场景外部悬浮确认面板显示受限。点击前往悬浮窗权限设置开启。",
-                                onClick = {
-                                    try {
-                                        context.startActivity(
-                                            Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${context.packageName}".toUri()),
-                                        )
-                                    } catch (_: Exception) {
-                                        context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
-                                    }
-                                },
-                                endActions = {
-                                    Text("去授权", color = MiuixTheme.colorScheme.primary, style = MiuixTheme.textStyles.subtitle)
-                                },
-                            )
-                        }
-                        if (!notificationGranted) {
-                            BasicComponent(
-                                insideMargin = CompactRowMargin,
-                                title = "开启通知权限（补充能力）",
-                                summary = "缺失不影响支付页识别，但确认面板未悬浮时缺少兜底提醒。点击申请通知权限或前往系统通知设置。",
-                                onClick = {
-                                    if (android.os.Build.VERSION.SDK_INT >= 33 && !notificationGranted) {
-                                        onRequestNotificationPermission()
-                                    } else {
-                                        try {
-                                            context.startActivity(
-                                                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
-                                            )
-                                        } catch (_: Exception) {
-                                            store.emitMessage("请前往系统应用通知设置开启通知权限")
-                                        }
-                                    }
-                                },
-                                endActions = {
-                                    Text("去开启", color = MiuixTheme.colorScheme.primary, style = MiuixTheme.textStyles.subtitle)
-                                },
-                            )
-                        }
-                    }
-                }
-            }
         }
     }
 }

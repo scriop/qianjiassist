@@ -1,0 +1,324 @@
+{
+  "sample": "vip_pos_bedding",
+  "platform": "vip",
+  "width": 1440,
+  "height": 3200,
+  "orderNoMasked": "202702029906280",
+  "nodes": [
+    {
+      "text": "5",
+      "left": 826,
+      "top": 59,
+      "right": 1343,
+      "bottom": 115
+    },
+    {
+      "text": "19:44 @",
+      "left": 99,
+      "top": 68,
+      "right": 311,
+      "bottom": 115
+    },
+    {
+      "text": "V",
+      "left": 1173,
+      "top": 196,
+      "right": 1253,
+      "bottom": 256
+    },
+    {
+      "text": "已发货",
+      "left": 613,
+      "top": 221,
+      "right": 832,
+      "bottom": 290
+    },
+    {
+      "text": "分享",
+      "left": 1173,
+      "top": 278,
+      "right": 1253,
+      "bottom": 321
+    },
+    {
+      "text": "顺丰速运|预计明天送达",
+      "left": 475,
+      "top": 328,
+      "right": 967,
+      "bottom": 371
+    },
+    {
+      "text": "》运商运输时效延长，预计到达日期可能推迟，正为您催促加急",
+      "left": 80,
+      "top": 465,
+      "right": 1343,
+      "bottom": 509
+    },
+    {
+      "text": "修改>",
+      "left": 1215,
+      "top": 753,
+      "right": 1359,
+      "bottom": 800
+    },
+    {
+      "text": "品！官方自营·中国人保承保",
+      "left": 356,
+      "top": 1028,
+      "right": 964,
+      "bottom": 1068
+    },
+    {
+      "text": "√100%正品",
+      "left": 86,
+      "top": 1031,
+      "right": 382,
+      "bottom": 1065
+    },
+    {
+      "text": "自营丨TeenieWeenie官方特卖..：回购立减〉",
+      "left": 257,
+      "top": 1171,
+      "right": 1353,
+      "bottom": 1215
+    },
+    {
+      "text": "TEENIE",
+      "left": 96,
+      "top": 1196,
+      "right": 202,
+      "bottom": 1237
+    },
+    {
+      "text": "丨回头客32万+丨好评72万+",
+      "left": 446,
+      "top": 1246,
+      "right": 957,
+      "bottom": 1287
+    },
+    {
+      "text": "上新810+",
+      "left": 253,
+      "top": 1250,
+      "right": 430,
+      "bottom": 1284
+    },
+    {
+      "text": "Teenie Weenie 小熊A类...",
+      "left": 421,
+      "top": 1403,
+      "right": 1051,
+      "bottom": 1450
+    },
+    {
+      "text": "优惠后￥293",
+      "left": 1118,
+      "top": 1409,
+      "right": 1366,
+      "bottom": 1443
+    },
+    {
+      "text": "A类雕花绒",
+      "left": 196,
+      "top": 1421,
+      "right": 302,
+      "bottom": 1450
+    },
+    {
+      "text": "￥303",
+      "left": 1269,
+      "top": 1465,
+      "right": 1372,
+      "bottom": 1506
+    },
+    {
+      "text": "玫瑰织梦-黄咖（床单款）；",
+      "left": 424,
+      "top": 1484,
+      "right": 957,
+      "bottom": 1525
+    },
+    {
+      "text": "X1",
+      "left": 1305,
+      "top": 1521,
+      "right": 1375,
+      "bottom": 1562
+    },
+    {
+      "text": "1.8-2.0m床/被套尺寸",
+      "left": 424,
+      "top": 1543,
+      "right": 858,
+      "bottom": 1587
+    },
+    {
+      "text": "220x240cm/四件套",
+      "left": 424,
+      "top": 1603,
+      "right": 829,
+      "bottom": 1646
+    },
+    {
+      "text": "【安心购[7天无理由退换】（293颗唯爱心>]",
+      "left": 437,
+      "top": 1693,
+      "right": 1147,
+      "bottom": 1728
+    },
+    {
+      "text": "实付",
+      "left": 73,
+      "top": 1809,
+      "right": 183,
+      "bottom": 1859
+    },
+    {
+      "text": "（共减¥10）￥293",
+      "left": 1002,
+      "top": 1815,
+      "right": 1369,
+      "bottom": 1859
+    },
+    {
+      "text": "订单编号",
+      "left": 77,
+      "top": 1940,
+      "right": 552,
+      "bottom": 1984
+    },
+    {
+      "text": "202702029906280",
+      "left": 819,
+      "top": 1943,
+      "right": 1366,
+      "bottom": 1987
+    },
+    {
+      "text": "超级VIP|超级VIP本单已为你节省￥10.00",
+      "left": 64,
+      "top": 2075,
+      "right": 961,
+      "bottom": 2118
+    },
+    {
+      "text": "O",
+      "left": 1327,
+      "top": 2081,
+      "right": 1382,
+      "bottom": 2121
+    },
+    {
+      "text": "安心购服务",
+      "left": 73,
+      "top": 2243,
+      "right": 363,
+      "bottom": 2290
+    },
+    {
+      "text": "含破损无忧等服务〉",
+      "left": 954,
+      "top": 2243,
+      "right": 1353,
+      "bottom": 2287
+    },
+    {
+      "text": "生效中>",
+      "left": 1137,
+      "top": 2390,
+      "right": 1317,
+      "bottom": 2437
+    },
+    {
+      "text": "10天价保 (签收后开始计算)",
+      "left": 122,
+      "top": 2393,
+      "right": 755,
+      "bottom": 2440
+    },
+    {
+      "text": "更多服务〉",
+      "left": 1131,
+      "top": 2618,
+      "right": 1356,
+      "bottom": 2662
+    },
+    {
+      "text": "客户服务",
+      "left": 77,
+      "top": 2625,
+      "right": 308,
+      "bottom": 2675
+    },
+    {
+      "text": "如何拒收",
+      "left": 494,
+      "top": 2756,
+      "right": 703,
+      "bottom": 2803
+    },
+    {
+      "text": "可以延",
+      "left": 1256,
+      "top": 2756,
+      "right": 1404,
+      "bottom": 2806
+    },
+    {
+      "text": "如何申请价保",
+      "left": 115,
+      "top": 2759,
+      "right": 421,
+      "bottom": 2803
+    },
+    {
+      "text": "物流信息没有更新",
+      "left": 777,
+      "top": 2759,
+      "right": 1182,
+      "bottom": 2803
+    },
+    {
+      "text": "它",
+      "left": 41,
+      "top": 2943,
+      "right": 128,
+      "bottom": 3003
+    },
+    {
+      "text": "催促配送",
+      "left": 848,
+      "top": 2978,
+      "right": 1073,
+      "bottom": 3031
+    },
+    {
+      "text": "我要退款",
+      "left": 250,
+      "top": 2981,
+      "right": 472,
+      "bottom": 3031
+    },
+    {
+      "text": "申请价保",
+      "left": 552,
+      "top": 2981,
+      "right": 777,
+      "bottom": 3031
+    },
+    {
+      "text": "确认收货",
+      "left": 1150,
+      "top": 2981,
+      "right": 1372,
+      "bottom": 3031
+    },
+    {
+      "text": "客服",
+      "left": 38,
+      "top": 3018,
+      "right": 128,
+      "bottom": 3059
+    }
+  ]
+}

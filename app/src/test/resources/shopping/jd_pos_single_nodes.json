@@ -1,0 +1,148 @@
+{
+ "sample": "jd_pos_single",
+ "platform": "jd",
+ "width": 1440,
+ "height": 3200,
+ "nodes": [
+  {
+   "text": "完成",
+   "left": 696,
+   "top": 216,
+   "right": 846,
+   "bottom": 293
+  },
+  {
+   "text": "已准时送达",
+   "left": 191,
+   "top": 409,
+   "right": 494,
+   "bottom": 470
+  },
+  {
+   "text": "黄记煌三汁焖锅京东自营旗舰店",
+   "left": 178,
+   "top": 1401,
+   "right": 988,
+   "bottom": 1459
+  },
+  {
+   "text": "京东超市",
+   "left": 429,
+   "top": 1650,
+   "right": 582,
+   "bottom": 1689
+  },
+  {
+   "text": "黄记煌三汁焖...",
+   "left": 610,
+   "top": 1642,
+   "right": 990,
+   "bottom": 1697
+  },
+  {
+   "text": "到手¥21.8",
+   "left": 1077,
+   "top": 1633,
+   "right": 1378,
+   "bottom": 1695
+  },
+  {
+   "text": "数量 ×1, 焖锅酱原味*1袋",
+   "left": 418,
+   "top": 1737,
+   "right": 964,
+   "bottom": 1788
+  },
+  {
+   "text": "¥21.8",
+   "left": 1259,
+   "top": 1733,
+   "right": 1379,
+   "bottom": 1766
+  },
+  {
+   "text": "无理由退货政策 · 7天价保",
+   "left": 418,
+   "top": 1828,
+   "right": 970,
+   "bottom": 1869
+  },
+  {
+   "text": "退款/售后",
+   "left": 519,
+   "top": 2027,
+   "right": 724,
+   "bottom": 2075
+  },
+  {
+   "text": "加购物车",
+   "left": 822,
+   "top": 2027,
+   "right": 1009,
+   "bottom": 2075
+  },
+  {
+   "text": "实付款",
+   "left": 64,
+   "top": 2174,
+   "right": 226,
+   "bottom": 2229
+  },
+  {
+   "text": "共减¥6",
+   "left": 859,
+   "top": 2174,
+   "right": 1032,
+   "bottom": 2229
+  },
+  {
+   "text": "合计¥21.8",
+   "left": 1065,
+   "top": 2172,
+   "right": 1373,
+   "bottom": 2230
+  },
+  {
+   "text": "订单编号",
+   "left": 63,
+   "top": 2293,
+   "right": 281,
+   "bottom": 2346
+  },
+  {
+   "text": "2027020299000002",
+   "left": 715,
+   "top": 2295,
+   "right": 1235,
+   "bottom": 2345
+  },
+  {
+   "text": "复制",
+   "left": 1269,
+   "top": 2292,
+   "right": 1374,
+   "bottom": 2347
+  },
+  {
+   "text": "支付方式",
+   "left": 64,
+   "top": 2410,
+   "right": 280,
+   "bottom": 2464
+  },
+  {
+   "text": "银行卡支付",
+   "left": 1058,
+   "top": 2409,
+   "right": 1331,
+   "bottom": 2464
+  },
+  {
+   "text": "专属推荐",
+   "left": 63,
+   "top": 2762,
+   "right": 432,
+   "bottom": 2823
+  }
+ ]
+}

@@ -1,0 +1,120 @@
+{
+ "sample": "jd_neg_unpaid",
+ "platform": "jd",
+ "width": 1440,
+ "height": 3200,
+ "nodes": [
+  {
+   "text": "等待付款",
+   "left": 616,
+   "top": 216,
+   "right": 922,
+   "bottom": 277
+  },
+  {
+   "text": "地址：",
+   "left": 223,
+   "top": 483,
+   "right": 330,
+   "bottom": 541
+  },
+  {
+   "text": "测试市测试区测试路100号",
+   "left": 370,
+   "top": 485,
+   "right": 1130,
+   "bottom": 545
+  },
+  {
+   "text": "测试用户 199****0000",
+   "left": 185,
+   "top": 680,
+   "right": 680,
+   "bottom": 735
+  },
+  {
+   "text": "a2海外京东自营旗舰店",
+   "left": 319,
+   "top": 888,
+   "right": 909,
+   "bottom": 946
+  },
+  {
+   "text": "a2奶粉紫白金澳版幼儿配方...",
+   "left": 418,
+   "top": 1129,
+   "right": 1148,
+   "bottom": 1184
+  },
+  {
+   "text": "¥229",
+   "left": 1216,
+   "top": 1120,
+   "right": 1377,
+   "bottom": 1178
+  },
+  {
+   "text": "数量 ×1, 【1罐】1段900g 0-6月",
+   "left": 418,
+   "top": 1224,
+   "right": 1087,
+   "bottom": 1277
+  },
+  {
+   "text": "加购物车",
+   "left": 823,
+   "top": 1514,
+   "right": 1009,
+   "bottom": 1562
+  },
+  {
+   "text": "金额明细",
+   "left": 63,
+   "top": 2001,
+   "right": 278,
+   "bottom": 2056
+  },
+  {
+   "text": "共减¥27.52",
+   "left": 589,
+   "top": 2001,
+   "right": 860,
+   "bottom": 2056
+  },
+  {
+   "text": "需付款¥222.32",
+   "left": 894,
+   "top": 2001,
+   "right": 1304,
+   "bottom": 2056
+  },
+  {
+   "text": "订单信息",
+   "left": 63,
+   "top": 2120,
+   "right": 277,
+   "bottom": 2175
+  },
+  {
+   "text": "订单编号",
+   "left": 579,
+   "top": 2120,
+   "right": 740,
+   "bottom": 2175
+  },
+  {
+   "text": "2027020299000003",
+   "left": 750,
+   "top": 2118,
+   "right": 1305,
+   "bottom": 2175
+  },
+  {
+   "text": "立即支付 ¥222.32",
+   "left": 440,
+   "top": 2885,
+   "right": 1000,
+   "bottom": 2960
+  }
+ ]
+}
