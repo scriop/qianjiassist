@@ -67,7 +67,7 @@
 
 ### 3. 版本号与 Beta 生成（与 `hupu` 同一机制）
 
-- 正式基线写在 `app/build.gradle.kts` 顶部 `releaseVersionCode` 与 `releaseVersionName`（`1.0.1` 正式版对应 `releaseVersionCode = 143` / `"1.0.1"`，高于全部已分发 Beta 的 versionCode；后续正式版必须在此基础上继续严格递增）。发新正式版前先更新这两处，**`releaseVersionCode` 必须严格递增，且同时大于所有已分发/已装机 Beta 与本机 `build/beta-version.properties` 记录的最大 `versionCode`**（机制与 `huJrs` 完全一致，正式包取手动基线、不自动取持久化最大值；绝不能低于本机已分发的高 `versionCode` Beta）。
+- 正式基线写在 `app/build.gradle.kts` 顶部 `releaseVersionCode` 与 `releaseVersionName`（`1.0.1` 正式版（内置图标库重发）对应 `releaseVersionCode = 144` / `"1.0.1"`，高于全部已分发 Beta 的 versionCode；后续正式版必须在此基础上继续严格递增）。发新正式版前先更新这两处，**`releaseVersionCode` 必须严格递增，且同时大于所有已分发/已装机 Beta 与本机 `build/beta-version.properties` 记录的最大 `versionCode`**（机制与 `huJrs` 完全一致，正式包取手动基线、不自动取持久化最大值；绝不能低于本机已分发的高 `versionCode` Beta）。
 - 只有 Gradle 任务请求了 `assembleDebug` 或 `installDebug` 时才生成 Beta：基线为下一补丁号 `X.Y.(Z+1)-beta.N`，`versionName` 与递增后的 `versionCode` 持久化到 `build/beta-version.properties`（已被 `build/` 忽略），每次 `assembleDebug` 递增 Beta 序号且 `versionCode` 严格递增。`assembleRelease` 将 Beta 显示序号重置为 0，但不回退持久化最大 `versionCode`。
 - `testDebugUnitTest`、`lintDebug`、IDE sync 等非 APK 打包任务不修改 `beta-version.properties`，版本字段使用正式基线，保证单测版本稳定。
 - **不要把 `assembleDebug` 与 `assembleRelease` 放在同一条 Gradle 命令里混跑**（Beta 判定按整个 Gradle 调用的任务列表计算）。正式发版前分开执行：
@@ -79,7 +79,7 @@
 
 1. **用户确认门槛**：未经用户明确确认版本号与当前版本更新内容，绝不加 `--yes` 真实发布、绝不删除远端 Release 记录。发布意图与版本已明确时，先跑 `--dry-run` 预览；摘要无误后由 AI 自己加 `--yes` 执行，不向用户甩脚本命令。
 2. **发版前法律检查**：每次正式发版前调用/参考 `app-legal-disclaimer`，确认用户协议、免责声明（含非商业与自愿赞助边界或许可证边界）、隐私政策与真实代码行为一致。应用内「关于」页已提供用户协议、免责声明、隐私政策与第三方许可（`core/AboutLegalContent.kt`），发版前须核对其与当前代码行为一致（含仅用于检查更新的 INTERNET 权限）。
-3. **官方图标版权边界**：钱迹原版分类、账户类型与银行 Logo 只限本机个人使用。不得把 `qianji-icons/`、`qianji-re-work/` 或其中的 PNG 上传到 GitHub／Gitee／公开 Release；若正式对外分发 APK，需把图标方案调整为本机运行时同步或用户导入，避免在公开分发的安装包里打包钱迹官方原图。
+3. **官方图标版权边界**：钱迹原版分类、账户类型与银行 Logo 只限用户本人本机个人使用。不得把 `qianji-icons/`、`qianji-re-work/`、`app/src/main/assets/icons/` 或 `icon_indexes/` 目录及其中 PNG 提交进 GitHub 源码仓库（`.gitignore` 必须保持忽略）。**用户已于 2027-01-02 明确指示**：正式安装包需要内置该图标库供图标选择器与分类/账户/银行匹配使用（用户声明仅个人自用、不滥用），因此本机 `assembleRelease` 构建正式 APK 时保留 `src/main/assets/icons/` 与 `icon_indexes/` 一起打包；Gitee Release 链接虽技术上可匿名访问，但发布说明与用户协议/免责声明中继续保留第三方图标版权归属与仅限个人使用声明，不在 Git 仓库散播图标源文件。
 4. **正式版标准**：
    - Release 列表中 `qianjiassist/` 前缀下只保留 1 条最新正式 Release、1 个规范命名 APK 附件，其他 App 的 Release 一律不动；不 `git push --delete` tag。
    - Release 正文只写当前版本，按 `**新增**`、`**优化**`、`**修复**`、`**其他**` 分组、组间空行、空组省略；同一文本写入 `latest.json` 的 `notes`。仓库根目录 `QianjiAssistant-README-<版本>.md` 累积全部历史并按全局规范写 `> 最近更新` 与 `> 更新时间`（`### vX.Y.Z` 标题行绝不加时间）。
